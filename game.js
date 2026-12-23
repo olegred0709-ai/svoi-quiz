@@ -117,10 +117,19 @@ const finals=`Размер имеет значение|У какого морс�
 А что, так можно было?|Кевин Шелли разбил головой 46 одинаковых предметов за минуту. На них обычно сидят в санузле. Что это?|Сиденья для унитаза`.split('\n').map(x=>x.split('|'))
 const mods=['Лидер отдаёт 1 000 последней команде','Кнопки задержаны на 3 секунды','Иммунитет от штрафа','Двойная цена','Верно — заберите ещё 500 у соперника с наибольшим счётом','Ведущий назначает отвечающего']
 const teams=['Север','Искра','Лайм'],ids=[0,1,2],pick=n=>Math.floor(Math.random()*n)
+function register(s,id,raw){
+ s.members??=[];s.names??=[]
+ if(s.members.includes(id))return
+ if(s.members.length>=3)return 'Мест нет'
+ let name=typeof raw==='string'?raw.trim().replace(/ +/g,' '):''
+ if(!/^[а-яёa-z0-9][а-яёa-z0-9 -]{0,11}$/i.test(name))return 'Введите от 1 до 12 букв или цифр. Можно с пробелами и дефисами.'
+ if(s.names.some(n=>n.toLowerCase()===name.toLowerCase()))return 'Такое название уже есть. Придумайте другое.'
+ s.members.push(id);s.names.push(name)
+}
 function fresh(){
  let pool=mods.map((_,i)=>i),special={}
  for(let r of [0,1,2,2]){let i;do{i=r*30+pick(30)}while(i in special);special[i]=pool.splice(pick(pool.length),1)[0]}
- return {special,score:[0,0,0],phase:'board',r:0,used:[],end:0,left:1500000,rev:0,notice:'',wagers:{},answers:{},marks:{},themes:finals.map((_,i)=>i),turn:0}
+ return {members:[],names:[],special,score:[0,0,0],phase:'board',r:0,used:[],end:0,left:1500000,rev:0,notice:'',wagers:{},answers:{},marks:{},themes:finals.map((_,i)=>i),turn:0}
 }
 function act(s,role,{op,x,t,roundId},now=Date.now()){
  let h=role==='host',i=h?t:Number(role),p=s.phase,m=s.mod
@@ -151,7 +160,7 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  let delta=ok?s.price*mul:m===2?0:-s.price
  if(ok&&m===4){s.score[rank().find(v=>v!==a)]-=500;delta+=500}
  s.score[a]+=delta;s.block.push(a);s.who=null
- let msg=desc+teams[a]+' '+(delta>0?'+':'')+delta
+ let msg=desc+(s.names?.[a]||teams[a])+' '+(delta>0?'+':'')+delta
  if(ok||s.block.length===3||op==='spin')finish(msg)
  else s.notice=msg+' · Перехват!'
  }
@@ -167,9 +176,9 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  s.rev++;return true
 }
 function view(s,role){
- let {special,wagers,answers,marks,...v}=s
+ let {members,special,wagers,answers,marks,...v}=s
  v.bets=Object.keys(wagers);v.sent=Object.keys(answers)
  if(role==='host'&&['judge','win'].includes(s.phase))Object.assign(v,{wagers,answers,marks})
  return v
 }
-if(typeof module!=='undefined')module.exports={fresh,act,view,cats,cards,finals,teams,mods}
+if(typeof module!=='undefined')module.exports={register,fresh,act,view,cats,cards,finals,teams,mods}

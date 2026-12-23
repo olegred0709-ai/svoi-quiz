@@ -311,3 +311,19 @@ body{overflow-x:hidden}
 .broadcast .holiday .gifta,.broadcast .holiday .giftd{width:9vw}
 }
 @media(max-height:520px) and (orientation:landscape){.host .board{min-height:290px}.host .logo .present{width:36%}.phone .logo{width:36vh}}
+
+.qr.one{grid-template-columns:1fr 1fr;align-items:center;text-align:left}
+.one section{width:min(100%,52vh);margin:auto}
+.places,#signup form,#signup{display:grid;gap:.7em}
+.places b{font:700 1.1em var(--display);white-space:pre}
+.places input{min-width:0}
+#signup{width:min(92%,380px);gap:1.6em}
+#signup input{width:100%;min-width:0;font-size:20px;text-align:center;padding:.7em}
+#signup small,#signup>p{color:#c6e8cd}
+#error{color:#ff998b}
+.phoneTeam,.score b,.podium b,.buzz{overflow-wrap:anywhere;min-width:0}
+.score b,.podium b{white-space:normal}
+.phoneTeam{font-size:min(4vw,22px)}
+.phone .buzz.taken{font-size:min(8vw,5vh)}
+@media(max-width:680px){.qr.one{grid-template-columns:1fr;gap:1em}.one section{width:min(64vw,250px)}.places{gap:.5em}.score b{font-size:2.55vw}}
+

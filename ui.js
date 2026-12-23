@@ -106,9 +106,38 @@ document.addEventListener('change',async e=>{
  catch{if(id===trackId)loading='Не удалось открыть. Попробуйте MP3 или WAV.'}
  render()
 })
+const joining=key.startsWith('join-'),memory='svoi:'+key
+const device=joining?(localStorage[memory] ||= Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')):''
+const defaults=teams.slice()
+function lobby(full,error){
+ role='guest';h=false;s=null;stamp=''
+ if(!$('#signup')||full!==!!$('#sold')){
+ main.className='phone'
+ main.innerHTML=backdrop+logo+'<section id="signup">'+(full?'<h2 id="sold">Все три места заняты</h2><p>Регистрация закрыта. Можно болеть за команды!</p>':'<h2>Как назовёте команду?</h2><form><label for="team">Название команды</label><input id="team" maxlength="12" placeholder="Например, Мандарины" required autocomplete="off"><small>До 12 букв или цифр. Можно с пробелами и дефисами.</small><button type="submit" class="primary">Вступить в игру</button><p id="error" role="alert"></p></form><p>Один телефон на команду. Играют первые три команды.</p>')+'</section>'
+ if($('#signup form'))$('#signup form').onsubmit=e=>{e.preventDefault();request({op:'register',name:$('#team').value})}
+ }
+ if(error&&$('#error'))$('#error').textContent=error
+}
+function roster(v){
+ if(!$('#places'))return
+ let list=v.names||[];if(#cloud)#cloud.hidden=list.length===3
+ $('#places').textContent=list.length===3?'Регистрация закрыта':'Занято мест · '+list.length+' из 3'
+ document.querySelectorAll('[data-seat]').forEach((el,i)=>el.textContent=(i+1)+'   '+(list[i]?list[i]+(v.online[i]?' ●':' · нет связи'):'Свободно'))
+}
+function join(){
+ if(!lan&&!peer)hostRoom()
+ ip=ip||s.ips?.[0]||'127.0.0.1'
+ const url=(lan?'http://'+ip+':'+location.port+'/':location.origin+location.pathname)+'#join-'+(lan?s.room:room)
+ const qr=qrcode(0,'M');qr.addData(url);qr.make()
+ dlg.innerHTML='<div class="row"><h2>Команды</h2>'+btn('close','Закрыть')+'</div><div class="qr one"><section>'+qr.createSvgTag(6,24)+'</section><div class="places"><h3 id="places"></h3>'+ids.map(i=>'<b data-seat="'+i+'" style="color:'+colors[i]+'"></b>').join('')+'<p>Сканируйте код и введите название. Один телефон на команду.</p>'+(lan?'<label>Wi-Fi ведущего <select id="ip">'+s.ips.map(a=>'<option '+(a===ip?'selected':'')+'>'+a+'</option>').join('')+'</select></label>':'<small id="cloud">'+esc(cloud)+'</small>')+'<input readonly value="'+esc(url)+'" onclick="this.select()">'+btn('copy:0','Скопировать ссылку')+'</div></div><small>Без телефонов играйте клавишами 1, 2, 3.</small>'
+ if(lan)$('#ip').onchange=e=>{ip=e.target.value;join()}
+ roster(s);if(!dlg.open)dlg.showModal()
+}
+
 function update(v){
+ ids.forEach(i=>teams[i]=v.names?.[i]||defaults[i]);roster(v)
  if(s&&v.q!==s.q){stopTrack();trackId=null;track=null;loading=''}
- let next=v.rev+'|'+v.online
+ let next=v.rev+'|'+v.online+'|'+v.names
  if(stamp===next)return
  if(s&&s.rev!==v.rev&&h){
  if(v.phase==='win')[523,659,784,1047].forEach((n,j)=>tone(n,.7,j*.19))
@@ -179,7 +208,7 @@ function question(phone,i){
  let title='<div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div>'
  if(s.mod!=null)title+='<div class="gold">✦ '+mods[s.mod]+'</div>'
  if(wait)title+='<span id="delay"></span>'
- if(phone)return title+btn('buzz',busy?(a===i?'Отвечай':teams[a]):lock?'Пас':s.mod===5?'Выбор':wait?'…':'ЖМИ','buzz',busy||lock||wait||s.mod===5)
+ if(phone)return title+btn('buzz',busy?(a===i?'Отвечай':teams[a]):lock?'Пас':s.mod===5?'Выбор':wait?'…':'ЖМИ',busy&&a!==i?'buzz taken':'buzz',busy||lock||wait||s.mod===5)
  let photo=s.q<30,body=(photo?picture(s.q)+'<section class="copy">':'')+title+'<h1>'+cards[s.q][0]+'</h1>'
  if(choices[s.q])body+='<p class="choices">'+choices[s.q]+'</p>'
  if(s.q>=15&&s.q<=19)body+='<small>Название выдумано для игры</small>'
@@ -257,32 +286,21 @@ function render(){
  tick()
 }
 
-function join(){
- dlg.innerHTML='<div class="row"><h2>Команды</h2>'+btn('close','Закрыть')+'</div><p>Без телефонов нажимайте 1, 2 или 3.</p>'
- if(lan){
- ip=ip||s.ips[0]||'127.0.0.1'
- dlg.innerHTML+='<p>Подключитесь к Wi-Fi ведущего и сканируйте код команды.</p><select id="ip">'+s.ips.map(a=>'<option '+(a===ip?'selected':'')+'>'+a+'</option>').join('')+'</select><div class="qr">'+ids.map(i=>{
- let url='http://'+ip+':'+location.port+'/#'+s.keys[i],qr=qrcode(0,'M');qr.addData(url);qr.make()
- return '<section><h3 style="color:'+colors[i]+'">'+teams[i]+'</h3>'+qr.createSvgTag(4,16)+'<input readonly value="'+url+'" onclick="this.select()"></section>'}).join('')+'</div>'
- $('#ip').onchange=e=>{ip=e.target.value;join()}
- }else dlg.innerHTML+='<p>Для телефонов и QR-кодов запустите комплект СВОИ Wi-Fi на ноутбуке. Здесь доступна репетиция с клавиатуры и зрительским экраном во второй вкладке.</p>'
- if(!dlg.open)dlg.showModal()
-}
 function submit(i,v){
  if(v===null||!v.trim())return
  if(s.phase==='bet'){let n=Number(v);if(!Number.isInteger(n)||n<0||n>Math.max(0,s.score[i]))return alert('Проверьте размер ставки');send('bet',n,i)}
  else send('answer',v,i)
 }
 function action(b){
- let [op,z]=b.dataset.a.split(':'),x=Number(z)
+ if(!b.dataset.a)return;let [op,z]=b.dataset.a.split(':'),x=Number(z)
  if(h)initSound()
  if(op==='reverse'||op==='normal')return playTrack(op==='reverse')
  if(op==='stop')return stopTrack()
  if(op==='demo'||op==='sound')stopTrack()
- if(op==='join')return showRoom()
+ if(op==='join')return join()
  if(op==='copy'){
  let input=document.querySelectorAll('.qr input')[x];input.select()
- navigator.clipboard.writeText(input.value).then(()=>b.textContent='Скопировано').catch(()=>input.select())
+ if(!navigator.clipboard)return document.execCommand('copy');navigator.clipboard.writeText(input.value).then(()=>b.textContent='Скопировано').catch(()=>input.select())
  return
  }
  if(op==='close')return dlg.close()
@@ -292,7 +310,7 @@ function action(b){
  if(op==='manual')return submit(x,prompt(teams[x]+(s.phase==='bet'?' · Ставка от 0 до '+Math.max(0,s.score[x]):' · Ответ')))
  if(op.endsWith('mark'))return send('mark',op==='yesmark',x)
  if(op==='buzz')return send(op,null,h?x:Number(role))
- if(op==='reset'&&!confirm('Обнулить счёт и начать новую игру?'))return
+ if(op==='reset'&&!confirm('Обнулить счёт и освободить все места для новой игры?'))return
  if(op==='round'&&!confirm('Завершить раунд? Вернуться к нему будет нельзя.'))return
  send(op,x)
 }
