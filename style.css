@@ -384,3 +384,17 @@ footer button{padding:.4em}
 [data-a=photos]{color:#ffdc79}
 .upload input{margin-left:.7em;max-width:48vw}
 @media(max-width:680px){.photos form{flex-wrap:wrap}.stage.solo .frame:is(.brain,.f60,.f61,.f62,.f63,.f64,.f65,.f66,.f67,.f68,.f69) img{height:36vh;max-height:36vh}.upload input{max-width:70vw}}
+
+.surprise{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:1.55vh;max-width:100%;margin:auto}
+.surprise .seal{line-height:1;font-size:5.2vh;font-weight:900;color:#fff4ce;display:grid;place-items:center;width:13vh;height:13vh;border-radius:50%;background:#bc302d;border:.55vh solid #ffdb82;box-shadow:0 0 0 .45vh #813121,0 1vh 0 #522921;transform:rotate(-8deg);margin-bottom:1vh}
+.surprise .ribbon,.surprise strong{color:#ffdc84;font-weight:800;font-size:clamp(14px,2.4vh,30px);letter-spacing:.08em;text-transform:uppercase}
+main .surprise h1{font-size:min(6.6vw,9vh);line-height:1.05;margin:0;color:#fff4ce}
+.surprise p{margin:0;max-width:33em;font-size:min(2.5vw,3.8vh);line-height:1.2;text-wrap:balance}
+.surprise button{margin-top:1.4vh}
+.phone .surprise h1{font-size:9vw}.phone .surprise p{font-size:5vw}
+@media(max-width:680px){main .surprise h1{font-size:8vw}.surprise p{font-size:4.7vw}.surprise strong{font-size:14px}}
+
+.hiddenDetail{position:relative;max-width:100%;overflow:hidden;box-shadow:0 0 0 4px #fff4d7,0 8px 26px #01291faa}
+.frame .hiddenDetail img{display:block;border:0;pointer-events:none}
+.hiddenDetail i{position:absolute;background:#b62330;color:#fff4d7;box-shadow:inset 0 0 0 3px #ffd483;border-radius:12%;display:grid;place-items:center;font-size:min(5vh,4vw);font-style:normal;font-weight:900;line-height:1}
+@media(max-aspect-ratio:6/5){.hiddenDetail i{font-size:min(2.6vh,5vw)}}

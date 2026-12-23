@@ -48,10 +48,10 @@ const bank=`Мемология
 Назовите песню.|Aarne, Toxi$, Big Baby Tape — «NOBODY»
 Показалось
 Чего не хватает на фото?|Усов. Альберт Эйнштейн.
-Чего не хватает на фото?|Курительной трубки. Марк Твен.
-Чего не хватает на фото?|Галстука-бабочки. Авраам Линкольн.
-Чего не хватает на фото?|Двух пуговиц на пиджаке. Никола Тесла.
-Чего не хватает на фото?|Цепочки карманных часов на жилете. Уинстон Черчилль.
+Какой номер скрыт на футболке?|10. Лионель Месси.
+Что написано на шлеме?|«СССР». Юрий Гагарин.
+Что скрыто под знаком вопроса?|Чёрный галстук-бабочка. Леонардо Ди Каприо.
+Какой жест показывает певец?|Большой палец вверх. Фредди Меркьюри.
 Что было дальше?
 Четыре команды сыграли каждая с каждой по разу. Три матча закончились вничью. Сколько очков раздали при системе 3 за победу и 1 за ничью?|15. Три победы дают 9 очков, три ничьи — 6.
 В плейлисте 8 треков по 3 минуты. Каждый следующий стартует за 15 секунд до конца предыдущего. Когда закончится сет, начатый в 23:40?|00:02:15. Семь наложений сокращают сет на 105 секунд.
@@ -129,7 +129,7 @@ function register(s,id,raw){
 function fresh(){
  let pool=mods.map((_,i)=>i),special={}
  for(let r of [0,1,2,2]){let i;do{i=r*30+pick(30)}while(i in special);special[i]=pool.splice(pick(pool.length),1)[0]}
- return {members:[],names:[],special,score:[0,0,0],phase:'board',r:0,used:[],end:0,left:1500000,rev:0,notice:'',wagers:{},answers:{},marks:{},themes:finals.map((_,i)=>i),turn:0}
+ return {queued:[],exchange:null,q:null,mod:null,who:null,members:[],names:[],special,score:[0,0,0],phase:'board',r:0,used:[],end:0,left:1500000,rev:0,notice:'',wagers:{},answers:{},marks:{},themes:finals.map((_,i)=>i),turn:0}
 }
 function act(s,role,{op,x,t,roundId},now=Date.now()){
  let h=role==='host',i=h?t:Number(role),p=s.phase,m=s.mod
@@ -149,8 +149,21 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  }
  else if(op==='open'&&p==='board'&&Number.isInteger(x)&&Math.floor(x/30)===s.r&&!s.used.includes(x)&&(s.end?s.end>now:s.left>0)){
  if(!s.end)s.end=now+s.left
- s.q=x;s.used.push(x);s.notice='';s.phase='question';s.who=null;s.block=[];s.mod=m=s.special[x]??null;s.ready=now+(m===1?3000:0);s.price=(x%5+1)*(s.r+1)*100*(m===3?2:1);s.draw=null
- if(m===0){let a=rank();s.score[a[0]]-=1000;s.score[a[2]]+=1000}
+ s.queued??=[]
+ const event=s.special[x]
+ if(event!=null){
+ Object.assign(s,{phase:'modifier',q:x,mod:event,notice:'',who:null,block:[],ready:0,price:(x%5+1)*(s.r+1)*100,exchange:null})
+ s.used.push(x)
+ if(event===0){
+ const [first,,last]=rank()
+ if(s.score[first]!==s.score[last]){s.score[first]-=1000;s.score[last]+=1000;s.exchange=[first,last]}
+ }else s.queued.push(event)
+ }else{
+ s.q=x;s.used.push(x);s.notice='';s.phase='question';s.who=null;s.block=[];s.mod=m=s.queued.shift()??null;s.ready=now+(m===1?3000:0);s.price=(x%5+1)*(s.r+1)*100*(m===3?2:1);s.draw=null
+ }
+ }
+ else if(p==='modifier'&&op==='back'){
+ s.phase='board';s.q=null;s.mod=null;s.exchange=null
  }
  else if(p==='question'&&op==='buzz'&&roundId===s.rev&&ids.includes(i)&&s.who===null&&!s.block.includes(i)&&now>=s.ready&&(h||m!==5))s.who=i
  else if(p==='question'&&op==='demo'&&s.q>=35&&s.q<40)s.demo=true

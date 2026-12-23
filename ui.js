@@ -194,7 +194,8 @@ function update(v){
  let next=v.rev+'|'+v.online+'|'+v.names
  if(stamp===next)return
  if(s&&s.rev!==v.rev&&h){
- if(v.phase==='win')[523,659,784,1047].forEach((n,j)=>tone(n,.7,j*.19))
+ if(v.phase==='modifier')[392,494,587,784].forEach((n,j)=>tone(n,.32,j*.105))
+ else if(v.phase==='win')[523,659,784,1047].forEach((n,j)=>tone(n,.7,j*.19))
  else if(v.who!=null)tone(850,.4)
  else if(v.notice?.includes('+')){tone(660);tone(990,.32,.11)}
  else if(v.notice)tone(170,.42)
@@ -255,15 +256,35 @@ function peek(answer){
 }
 
 function picture(q,reveal=false){
+ if(!reveal&&q>=41&&q<=44){
+ const [x,y,w,h]=[[48,66,15,27],[18,0,65,11],[43,47,19,16],[70,13,19,23]][q-41]
+ return '<figure class="frame f'+q+'"><div class="hiddenDetail"><img alt="Фото с закрытой деталью" draggable="false" src="photo/q'+q+'r.webp?v=19"><i style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">?</i></div></figure>'
+ }
  if(isBrain(q))return '<figure class="frame brain"><img alt="" src="'+(stored(q)?.src||'photo/q'+q+'.webp')+'"></figure>'
  const large=reveal&&[0,2,3,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24,40,41,42,43,44].includes(q)
- return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=17" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
+ return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=19" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
 }
 function solution(){
  return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(isBrain(s.q)?responseFor(s.q):s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+(isBrain(s.q)?'':'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a>')+'</div>':'')+'</section>'
 }
 
 
+const titles=['Плюс-минус','Фальстарт','Иммунитет','Двойная цена','Ограбление','Выбор ведущего']
+function upNext(){
+ return s.queued?.length?'Дальше · '+s.queued.map(m=>titles[m]).join(' → '):''
+}
+function eventCard(){
+ const n=s.mod,pair=s.exchange
+ const line=[
+ pair?'«'+esc(teams[pair[0]])+'» отдаёт 1 000 очков команде «'+esc(teams[pair[1]])+'».':'Счёт равный. Никто не отдаёт очки.',
+ 'Кнопки включатся через три секунды после появления вопроса.',
+ 'За неверные ответы очки не снимаются.',
+ 'Выигрыш и штраф удваиваются.',
+ 'За верный ответ команда забирает ещё 500 очков у сильнейшего соперника.',
+ 'Ведущий решает, кто отвечает. Кнопки команд отключены.'
+ ][n]
+ return '<div class="surprise"><div class="seal">'+['±','3 с','✓','×2','500','?'][n]+'</div><div class="ribbon">Модификатор</div><h1>'+titles[n]+'</h1><p>'+line+'</p><strong>'+(n===0?'Итог на табло':s.queued?.length>1?'Через один вопрос':'На следующий вопрос')+'</strong>'+(h?btn('back','К табло →','primary'):'')+'</div>'
+}
 function question(phone,i){
  let a=s.who,wait=s.ready>now(),busy=a!==null,lock=s.block.includes(i)
  let title='<div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div>'
@@ -308,13 +329,13 @@ function podium(i){
  return '<div class="podium '+(hot||win?'lit':wrong?'miss':correct?'hit':'')+'" style="--c:'+colors[i]+'"><i>'+badge(i)+'</i><div><b>'+teams[i]+'</b>'+(status?'<small>'+status+'</small>':'')+'</div>'+points(s.score[i])+'</div>'
 }
 function broadcast(p,count){
- const b=p==='board',q=p==='question',r=p==='reveal',regular=b||q||r
+ const b=p==='board',q=p==='question',r=p==='reveal',e=p==='modifier',regular=b||q||r||e
  let info=regular?tm():p==='answer'?tm():''
  if(b)info+='<div class="played">'+count+' из 30</div>'
  if(q||r)info+='<div class="category">'+esc(cats[Math.floor(s.q/5)])+'</div>'
  if(q&&s.mod!=null)info+='<div class="event"><b>Модификатор</b>'+mods[s.mod]+'</div>'
  let title=b?ornament(s.r+1,'Раунд'):regular?'<div class="value"><span>'+(r?'Ответ':'Раунд '+(s.r+1))+'</span><b>'+fmt(s.price)+'</b></div>':ornament('★','Финал')
- let status=q?(s.ready>now()?'<span id="delay"></span>':s.who!=null?'Отвечает «'+teams[s.who]+'»':s.notice|| (s.mod===5?'Выбор ведущего':'Ждём нажатия')):regular?esc(s.notice):''
+ let status=q?(s.ready>now()?'<span id="delay"></span>':s.who!=null?'Отвечает «'+teams[s.who]+'»':s.notice|| (s.mod===5?'Выбор ведущего':'Ждём нажатия')):regular?esc(b&&upNext()||s.notice):''
  let body=''
  if(q||r){
  let prompt=r?esc(isBrain(s.q)?responseFor(s.q):s.solution):esc(cards[s.q][0])
@@ -322,27 +343,27 @@ function broadcast(p,count){
  body='<section class="stage '+(pics?(!r&&!prompt?'withPic solo':'withPic'):'')+'">'+(pics?picture(s.q,r):'')+'<section class="words"><h1>'+prompt+'</h1>'+(!r&&s.q>=15&&s.q<20?'<small>Название выдумано для игры</small>':'')+'</section></section>'
  if(!r&&s.q>=25&&s.q<30)body='<section class="stage readsign">'+picture(s.q)+'<section class="words"><h1>'+prompt+'</h1></section></section>'
  if(!r&&!prompt)body='<section class="stage withPic solo">'+picture(s.q)+'</section>'
- }else body=b?board():'<section class="stage closing">'+finalUI(false)+'</section>'
+ }else body=e?'<section class="stage">'+eventCard()+'</section>':b?board():'<section class="stage closing">'+finalUI(false)+'</section>'
  main.className='screen broadcast'+(main.dataset.cue===p?'':' enter');main.dataset.cue=p
  main.innerHTML=backdrop+'<aside>'+logo+title+info+'<div id="status">'+status+'</div></aside>'+body+'<div class="roster">'+ids.map(podium).join('')+'</div>'+(p==='win'?'<div class="snowfall">'+Array.from({length:56},(_,i)=>'<i style="left:'+((i*37)%100)+'%;animation-delay:'+((i*13)%31)/10+'s"></i>').join('')+'</div>':'')
  tick()
 }
 
 function render(){
- let p=s.phase,b=p==='board',q=p==='question',i=Number(role),phone=ids.includes(i),r=p==='reveal',regular=b||q||r
+ let p=s.phase,b=p==='board',q=p==='question',i=Number(role),phone=ids.includes(i),r=p==='reveal',e=p==='modifier',regular=b||q||r||e
  main.dataset.phase=p
  if(phone){
  main.className='phone';main.style.setProperty('--c',colors[i])
- main.innerHTML=backdrop+logo+'<div class="phoneTeam">'+badge(i)+teams[i]+points(s.score[i])+'</div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':q?question(true,i):r?'<h2>Вопрос сыгран</h2><p>'+esc(s.notice)+'</p>':finalUI(true,i))+'</section>';tick();return
+ main.innerHTML=backdrop+logo+'<div class="phoneTeam">'+badge(i)+teams[i]+points(s.score[i])+'</div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':e?eventCard():q?question(true,i):r?'<h2>Вопрос сыгран</h2><p>'+esc(s.notice)+'</p>':finalUI(true,i))+'</section>';tick();return
  }
  let aud=lan?'#'+s.keys?.[3]:'#screen',count=s.used.filter(x=>Math.floor(x/30)===s.r).length
  if(!h){broadcast(p,count);return}
  main.className=(h?'host':'screen')+((q||r)&&illustrated(s.q)?' visual':'')
  main.innerHTML=backdrop+'<header><div class="round">'+btn('rounds','<b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>','switch',false,'Пропустить раунд или перейти к другому')+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
  (h?'<nav>'+btn('sound',muted?'×':icon('sound'),'',false,'Звук')+'<a href="'+aud+'" target="_blank" rel="noopener" title="Экран для зрителей">'+icon('screen')+'<span>Экран</span></a>'+btn('join',icon('qr')+' Команды')+btn('reset',icon('reset'),'',false,'Начать заново')+'</nav>':'<div class="edition">Новогодний выпуск</div>')+'</header>'+
- (b?board():'<section class="panel">'+(q?question(false):r?solution():finalUI(false))+'</section>')+
+ (b?board():'<section class="panel">'+(e?eventCard():q?question(false):r?solution():finalUI(false))+'</section>')+
  '<div class="scores">'+ids.map(score).join('')+'</div>'+
- (b&&(h||s.notice)?'<footer>'+(h?'<div class="meter"><a class="source" href="sources.html" target="_blank" rel="noopener">Источники</a><b>'+count+' / 30</b><i style="--progress:'+count/30*100+'%"></i></div>':'')+'<span id="status">'+esc(s.notice||'')+'</span>'+(h?(s.r===1?btn('photos','Фото'):'')+btn('guide:'+s.r,'Ответы')+btn('round:'+(s.r+1),s.r===2?'В финал →':'Пропустить раунд →'):'')+'</footer>':'')
+ (b&&(h||s.notice)?'<footer>'+(h?'<div class="meter"><a class="source" href="sources.html" target="_blank" rel="noopener">Источники</a><b>'+count+' / 30</b><i style="--progress:'+count/30*100+'%"></i></div>':'')+'<span id="status">'+esc(upNext()||s.notice||'')+'</span>'+(h?(s.r===1?btn('photos','Фото'):'')+btn('guide:'+s.r,'Ответы')+btn('round:'+(s.r+1),s.r===2?'В финал →':'Пропустить раунд →'):'')+'</footer>':'')
  tick()
 }
 
@@ -380,7 +401,7 @@ function action(b){
 }
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(b&&!b.disabled&&!b.classList.contains('buzz'))action(b)})
 document.addEventListener('pointerdown',e=>{let b=e.target.closest('.buzz');if(b&&!b.disabled)action(b)})
-document.addEventListener('keydown',e=>{if(h&&!dlg.open&&!e.repeat&&s.phase==='reveal'&&e.key==='Escape')send('back');if(h&&!dlg.open&&!e.repeat&&s.phase==='question'&&/^[123]$/.test(e.key)){initSound();send('buzz',null,+e.key-1)}})
+document.addEventListener('keydown',e=>{if(h&&!dlg.open&&!e.repeat&&['modifier','reveal'].includes(s.phase)&&e.key==='Escape')send('back');if(h&&!dlg.open&&!e.repeat&&s.phase==='question'&&/^[123]$/.test(e.key)){initSound();send('buzz',null,+e.key-1)}})
 if(joinInfo)phoneRoom()
 else if(lan){request();setInterval(()=>request(),450)}
 else{
