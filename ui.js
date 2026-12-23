@@ -83,14 +83,61 @@ function tone(freq,d=.16,t=0,type='sine'){
  let o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime+t
  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.001,a);g.gain.exponentialRampToValueAtTime(.14,a+.015);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g);g.connect(audio.destination);o.start(a);o.stop(a+d)
 }
-function sample(){
- let i=s.q-75
- if(i===0)for(let k=0;k<12;k++)tone(970,.12,k*.16+Math.floor(k/4)*.36,'square')
- if(i===1){tone(740,.95);tone(587,1.6,.6)}
- if(i===2)for(let k=0;k<8;k++)tone(k%2?560:760,.53,k*.36,'triangle')
- if(i===3)for(let k=0;k<6;k++)tone(425,.34,k*.56)
- if(i===4){let a=0;for(let d of [.14,.14,.14,.45,.45,.45,.14,.14,.14]){tone(700,d,a);a+=d+.13}}
+const isBrain=q=>q>=30&&q<35
+const illustrated=q=>q!=null&&(q<35||q>=40&&q<45||q>=60&&q<70)
+const stored=q=>isBrain(q)?JSON.parse(localStorage.getItem('svoi-photo-'+q)||'null'):null
+const responseFor=q=>stored(q)?.name||cards[q][1]
+function photos(){
+ if(!h)return
+ dlg.innerHTML='<div class="row"><h2>Брейнротология</h2>'+btn('close','Закрыть')+'</div><p>Загрузите картинки без подписей. Имена увидит только ведущий до раскрытия ответа. Карточки сохраняются в этом браузере.</p><div class="photos">'+[30,31,32,33,34].map(q=>{
+ let card=stored(q)
+ return '<form data-photo="'+q+'"><b>'+((q-29)*200)+'</b><img alt="" '+(card?'src="'+card.src+'"':'hidden')+'><label>Фото<input type="file" accept="image/jpeg,image/png,image/webp" '+(card?'':'required')+'></label><input aria-label="Имя" maxlength="64" required placeholder="Имя"><button type="submit">Сохранить</button></form>'
+ }).join('')+'</div>'
+ for(let form of dlg.querySelectorAll('form')){
+ let q=+form.dataset.photo,file=form.querySelector('input[type=file]'),name=form.querySelector('[aria-label]'),preview=form.querySelector('img'),save=form.querySelector('button')
+ let src=stored(q)?.src;name.value=stored(q)?.name||''
+ name.oninput=()=>save.textContent='Сохранить'
+ file.onchange=async()=>{
+ if(!file.files[0])return
+ save.disabled=true;name.value=file.files[0].name.replace(/\.[^.]+$/,'').slice(0,64)
+ try{
+ let im=await createImageBitmap(file.files[0]),c=document.createElement('canvas'),k=Math.min(1,900/Math.max(im.width,im.height))
+ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k)
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close()
+ src=c.toDataURL('image/webp',.86);preview.src=src;preview.hidden=false;save.textContent='Сохранить'
+
+ }catch{alert('Не удалось открыть фото. Выберите JPG или PNG.');file.value=''}
+ save.disabled=false
+ }
+ form.onsubmit=e=>{
+ e.preventDefault();if(!src||!name.value.trim())return
+ try{localStorage.setItem('svoi-photo-'+q,JSON.stringify({name:name.value.trim(),src}));save.textContent='Готово ✓'}
+ catch{alert('Мало места. Выберите файл меньшего размера.')}
+ }
+ }
+ if(!dlg.open)dlg.showModal()
 }
+let custom=false
+async function bundled(reverse){
+ const q=s.q
+ if(track)return playTrack(reverse)
+ let id=trackId=Symbol()
+ try{
+ loading='Загрузка…';render()
+ let r=await fetch('audio/q'+q+'.mp3')
+ if(!r.ok)throw Error()
+ let b=await audio.decodeAudioData(await r.arrayBuffer())
+ if(id!==trackId||s.q!==q)return
+ track=b;loading='';custom=false;render();playTrack(reverse)
+ }catch{if(id===trackId){loading='Не удалось загрузить запись. Попробуйте ещё раз.';render()}}
+}
+function soundPanel(q){
+ let music=q<40
+ return '<div class="actions">'+(music?btn('reverse','◀ Наоборот','primary')+btn('normal','▶ Обычно'):btn('play',icon('sound')+' Воспроизвести','primary'))+btn('stop','Стоп')+'</div>'+
+ (music?'<div><label class="upload">Свой трек<input type="file" id="track" accept="audio/*"></label></div>':'')+
+ (loading?'<small>'+esc(loading)+'</small>':'')+peek(custom?loading:cards[q][1])
+}
+
 let track,source,trackId,loading=''
 function stopTrack(){if(source)source.stop();source=null}
 function playTrack(reverse){
@@ -105,7 +152,7 @@ function playTrack(reverse){
 document.addEventListener('change',async e=>{
  if(e.target.id!=='track'||!e.target.files.length)return
  initSound();stopTrack();track=null;let id=trackId=Symbol(),file=e.target.files[0];loading='Читаю аудио…';render()
- try{let b=await audio.decodeAudioData(await file.arrayBuffer());if(id!==trackId)return;track=b;loading=file.name}
+ try{let b=await audio.decodeAudioData(await file.arrayBuffer());if(id!==trackId)return;track=b;custom=true;loading=file.name}
  catch{if(id===trackId)loading='Не удалось открыть. Попробуйте MP3 или WAV.'}
  render()
 })
@@ -139,7 +186,7 @@ function join(){
 
 function update(v){
  ids.forEach(i=>teams[i]=v.names?.[i]||defaults[i]);roster(v)
- if(s&&v.q!==s.q){stopTrack();trackId=null;track=null;loading=''}
+ if(s&&(v.q!==s.q||v.phase!==s.phase)){custom=false;stopTrack();trackId=null;track=null;loading=''}
  let next=v.rev+'|'+v.online+'|'+v.names
  if(stamp===next)return
  if(s&&s.rev!==v.rev&&h){
@@ -190,7 +237,7 @@ function board(){
 function guide(tab=s.r){
  if(!h)return
  let sections=tab===3?finals.map(([name,q,a])=>[name,[[q,a]]]):cats.slice(tab*6,tab*6+6).map((name,k)=>[name,cards.slice(tab*30+k*5,tab*30+k*5+5)])
- dlg.innerHTML='<div class="row"><h2>Ответы ведущего</h2>'+btn('close','Закрыть')+'</div><div class="actions">'+[0,1,2,3].map(i=>btn('guide:'+i,i===3?'Финал':'Раунд '+(i+1),i===tab?'primary':'')).join('')+'</div><section class="keys">'+sections.map(([name,items],k)=>'<h3>'+esc(name)+'</h3>'+items.map(([q,a],j)=>'<article><b>'+(tab===3?'':(tab+1)*(j+1)*100)+'</b><div>'+esc(q||'Фото '+(j+1))+'<strong>'+esc(tab===2&&k===5?'Исход определяет колесо. Зеро даёт ×5.':a)+'</strong></div></article>').join('')).join('')+'</section>'
+ dlg.innerHTML='<div class="row"><h2>Ответы ведущего</h2>'+btn('close','Закрыть')+'</div><div class="actions">'+[0,1,2,3].map(i=>btn('guide:'+i,i===3?'Финал':'Раунд '+(i+1),i===tab?'primary':'')).join('')+'</div><section class="keys">'+sections.map(([name,items],k)=>'<h3>'+esc(name)+'</h3>'+items.map(([q,a],j)=>'<article><b>'+(tab===3?'':(tab+1)*(j+1)*100)+'</b><div>'+esc(q||'Фото '+(j+1))+'<strong>'+esc(tab===1&&k===0?responseFor(30+j):tab===2&&k===5?'Исход определяет колесо. Зеро даёт ×5.':a)+'</strong></div></article>').join('')).join('')+'</section>'
  if(!dlg.open)dlg.showModal()
  dlg.scrollTop=0
 }
@@ -204,11 +251,12 @@ function peek(answer){
 }
 
 function picture(q,reveal=false){
+ if(isBrain(q))return '<figure class="frame brain"><img alt="" src="'+(stored(q)?.src||'photo/q'+q+'.webp')+'"></figure>'
  const large=reveal&&[0,2,3,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24].includes(q)
  return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=13" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
 }
 function solution(){
- return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a></div>':'')+'</section>'
+ return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(isBrain(s.q)?responseFor(s.q):s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+(isBrain(s.q)?'':'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a>')+'</div>':'')+'</section>'
 }
 
 
@@ -218,16 +266,13 @@ function question(phone,i){
  if(s.mod!=null)title+='<div class="gold">✦ '+mods[s.mod]+'</div>'
  if(wait)title+='<span id="delay"></span>'
  if(phone)return title+btn('buzz',busy?(a===i?'Отвечай':teams[a]):lock?'Пас':s.mod===5?'Выбор':wait?'…':'ЖМИ',busy&&a!==i?'buzz taken':'buzz',busy||lock||wait||s.mod===5)
- let photo=s.q<30,body=(photo?picture(s.q)+'<section class="copy">':'')+title+'<h1>'+cards[s.q][0]+'</h1>'
+ let photo=illustrated(s.q),body=(photo?picture(s.q)+'<section class="copy">':'')+title+'<h1>'+cards[s.q][0]+'</h1>'
  if(s.q>=15&&s.q<=19)body+='<small>Название выдумано для игры</small>'
- if(s.q>=75&&s.q<80&&h)body+=btn('play',icon('sound')+' Воспроизвести')
- if(s.q>=35&&s.q<40&&!s.demo){
- body=title+'<h1>Угадайте трек</h1>'
- if(h)body+='<div><input type="file" id="track" accept="audio/*"><p>'+esc(loading)+'</p></div><div class="actions">'+btn('reverse','◀ Наоборот','primary',!track)+btn('normal','▶ Обычно','',!track)+btn('stop','Стоп')+btn('demo','Текстовая загадка')+'</div>'
- }else if(h&&s.q<85)body+=peek(cards[s.q][1])
+ if(h&&(s.q>=35&&s.q<40||s.q>=75&&s.q<80))body+=soundPanel(s.q)
+ else if(h&&s.q<85)body+=peek(responseFor(s.q))
  if(busy)body+='<div style="color:'+colors[a]+'">Отвечает команда «'+teams[a]+'»</div>'
  else body+='<div>'+(s.notice|| (s.mod===5?'Кто отвечает?':'Ждём нажатия'))+'</div>'
- if(h)body+='<div class="actions">'+(!busy?ids.map(t=>btn('buzz:'+t,(t+1)+' · '+teams[t],'',wait||s.block.includes(t))).join(''):s.q>=85?['Красное','Чёрное','Зеро'].map((v,j)=>btn('spin:'+j,v,['bad','','good'][j])).join(''):btn('yes','Верно','good')+btn('no','Неверно','bad'))+btn('skip',s.q<30?'Раскрыть':'Пропустить')+'</div>'
+ if(h)body+='<div class="actions">'+(!busy?ids.map(t=>btn('buzz:'+t,(t+1)+' · '+teams[t],'',wait||s.block.includes(t))).join(''):s.q>=85?['Красное','Чёрное','Зеро'].map((v,j)=>btn('spin:'+j,v,['bad','','good'][j])).join(''):btn('yes','Верно','good')+btn('no','Неверно','bad'))+btn('skip',illustrated(s.q)?'Раскрыть':'Пропустить')+'</div>'
  return body+(photo?'</section>':'')
 }
 function finalUI(phone,i){
@@ -268,8 +313,8 @@ function broadcast(p,count){
  let status=q?(s.ready>now()?'<span id="delay"></span>':s.who!=null?'Отвечает «'+teams[s.who]+'»':s.notice|| (s.mod===5?'Выбор ведущего':'Ждём нажатия')):regular?esc(s.notice):''
  let body=''
  if(q||r){
- let prompt=r?esc(s.solution):s.q>=35&&s.q<40&&!s.demo?'Угадайте трек':esc(cards[s.q][0])
- let pics=s.q<30
+ let prompt=r?esc(isBrain(s.q)?responseFor(s.q):s.solution):esc(cards[s.q][0])
+ let pics=illustrated(s.q)
  body='<section class="stage '+(pics?(!r&&!prompt?'withPic solo':'withPic'):'')+'">'+(pics?picture(s.q,r):'')+'<section class="words"><h1>'+prompt+'</h1>'+(!r&&s.q>=15&&s.q<20?'<small>Название выдумано для игры</small>':'')+'</section></section>'
  if(!r&&s.q>=25&&s.q<30)body='<section class="stage readsign">'+picture(s.q)+'<section class="words"><h1>'+prompt+'</h1></section></section>'
  if(!r&&!prompt)body='<section class="stage withPic solo">'+picture(s.q)+'</section>'
@@ -288,12 +333,12 @@ function render(){
  }
  let aud=lan?'#'+s.keys?.[3]:'#screen',count=s.used.filter(x=>Math.floor(x/30)===s.r).length
  if(!h){broadcast(p,count);return}
- main.className=(h?'host':'screen')+((q||r)&&s.q<30?' visual':'')
+ main.className=(h?'host':'screen')+((q||r)&&illustrated(s.q)?' visual':'')
  main.innerHTML=backdrop+'<header><div class="round">'+btn('rounds','<b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>','switch',false,'Пропустить раунд или перейти к другому')+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
  (h?'<nav>'+btn('sound',muted?'×':icon('sound'),'',false,'Звук')+'<a href="'+aud+'" target="_blank" rel="noopener" title="Экран для зрителей">'+icon('screen')+'<span>Экран</span></a>'+btn('join',icon('qr')+' Команды')+btn('reset',icon('reset'),'',false,'Начать заново')+'</nav>':'<div class="edition">Новогодний выпуск</div>')+'</header>'+
  (b?board():'<section class="panel">'+(q?question(false):r?solution():finalUI(false))+'</section>')+
  '<div class="scores">'+ids.map(score).join('')+'</div>'+
- (b&&(h||s.notice)?'<footer>'+(h?'<div class="meter"><a class="source" href="sources.html" target="_blank" rel="noopener">Источники</a><b>'+count+' / 30</b><i style="--progress:'+count/30*100+'%"></i></div>':'')+'<span id="status">'+esc(s.notice||'')+'</span>'+(h?btn('guide:'+s.r,'Ответы')+btn('round:'+(s.r+1),s.r===2?'В финал →':'Пропустить раунд →'):'')+'</footer>':'')
+ (b&&(h||s.notice)?'<footer>'+(h?'<div class="meter"><a class="source" href="sources.html" target="_blank" rel="noopener">Источники</a><b>'+count+' / 30</b><i style="--progress:'+count/30*100+'%"></i></div>':'')+'<span id="status">'+esc(s.notice||'')+'</span>'+(h?(s.r===1?btn('photos','Фото'):'')+btn('guide:'+s.r,'Ответы')+btn('round:'+(s.r+1),s.r===2?'В финал →':'Пропустить раунд →'):'')+'</footer>':'')
  tick()
 }
 
@@ -305,9 +350,10 @@ function submit(i,v){
 function action(b){
  if(!b.dataset.a)return;let [op,z]=b.dataset.a.split(':'),x=Number(z)
  if(h)initSound()
- if(op==='reverse'||op==='normal')return playTrack(op==='reverse')
- if(op==='stop')return stopTrack()
+ if(op==='reverse'||op==='normal')return bundled(op==='reverse')
+ if(op==='stop'){trackId=null;stopTrack();if(!track){loading='';render()}return}
  if(op==='demo'||op==='sound')stopTrack()
+ if(op==='photos'||op==='open'&&isBrain(x)&&!stored(x)&&cards[x][1]==='Загрузите изображение и имя')return photos()
  if(op==='guide')return guide(x)
  if(op==='rounds')return rounds()
  if(op==='jump'){dlg.close();return send('jump',x)}
@@ -318,7 +364,7 @@ function action(b){
  return
  }
  if(op==='close')return dlg.close()
- if(op==='play'){muted=false;return sample()}
+ if(op==='play')return bundled(false)
  if(op==='sound'){muted=!muted;tone(700);return render()}
  if(op==='enter')return submit(Number(role),$('#entry').value)
  if(op==='manual')return submit(x,prompt(teams[x]+(s.phase==='bet'?' · Ставка от 0 до '+Math.max(0,s.score[x]):' · Ответ')))

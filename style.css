@@ -372,3 +372,15 @@ footer button{padding:.4em}
 [data-phase=question] .frame.f1 img{clip-path:inset(0 38% 0 0);transform:translateX(19%)}
 [data-phase=question] .frame.f1{overflow:hidden}
 @media(max-aspect-ratio:6/5){.stage.readsign .frame img{height:36vh;max-height:36vh}.stage.readsign h1{font-size:4vw}}
+
+.stage.solo .frame:is(.brain,.f60,.f61,.f62,.f63,.f64,.f65,.f66,.f67,.f68,.f69) img{background:none;width:100%;height:60vh;border:none;box-shadow:none}
+.photos{display:grid;gap:.65em;overflow:auto;padding:.35em}
+.photos form{display:flex;align-items:center;gap:.65em;border-top:1px solid #fff3;padding:.45em 0}
+.photos b{color:#ffdc79;width:3em}
+.photos img{width:3.1em;height:3.1em;object-fit:contain}
+.photos input{min-width:0;width:10em;padding:.6em}
+.photos label{color:#ffdd93}.photos input[type=file]{font-size:.7em}
+.photos button{margin-left:auto}
+[data-a=photos]{color:#ffdc79}
+.upload input{margin-left:.7em;max-width:48vw}
+@media(max-width:680px){.photos form{flex-wrap:wrap}.stage.solo .frame:is(.brain,.f60,.f61,.f62,.f63,.f64,.f65,.f66,.f67,.f68,.f69) img{height:36vh;max-height:36vh}.upload input{max-width:70vw}}
