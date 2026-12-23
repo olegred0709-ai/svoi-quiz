@@ -258,3 +258,56 @@ body:has(.broadcast){background-color:#03251f;background-image:radial-gradient(e
 }
 @media(prefers-reduced-motion:reduce){.snowfall{display:none}}
 .broadcast[data-phase=win] .closing>svg{width:7vw;height:7vw;color:#ffcc74}.broadcast[data-phase=win] .closing h2{font-size:2em}.broadcast[data-phase=win] .closing{background:radial-gradient(ellipse at center,#176244,#063826)}
+
+body{overflow-x:hidden}
+.logo{position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.logo>svg[role=img]{flex:none;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 3px 1px #021d16a1)}
+.present{flex:none;pointer-events:none;position:absolute;transform:rotate(var(--tilt));transform-origin:50% 63%;filter:drop-shadow(0 5px 4px #0006);overflow:visible}
+.logo .present{width:37%;height:auto;bottom:1%}
+.logo .giftleft{right:110%}
+.logo .giftright{left:109%}
+.host{width:min(90.5%,1920px)}
+.host .logo{width:min(19.2vw,33vh,392px)}
+.host header{min-height:11.2vh}
+.holiday{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.holiday .present{width:min(7vw,15vh);height:auto}
+.holiday .gifta{top:12%;left:-2.2vw}
+.holiday .giftb{top:59%;left:-3.3vw}
+.holiday .giftc{top:72%;right:-2.9vw}
+.holiday .giftd{top:26%;right:-2.7vw}
+.holiday:before,.holiday:after{content:"";position:absolute;top:2%;bottom:0;width:4vw;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 500'%3E%3Cpath d='M25 181q34 15 1 36t16 38M4 373q46 7 11 31t11 30' fill='none' stroke='%23f7b83a' stroke-width='5'/%3E%3Cpath d='M15 197q40 10 5 31M6 422q34-4 18-21' fill='none' stroke='%23e13d36' stroke-width='5'/%3E%3Cpath d='M35 21l4 14 13 4-13 3-4 14-4-14-13-3 13-4zM42 300l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM28 461l3 11 11 3-11 3-3 10-3-10-10-3 10-3z' fill='%23ffdf89'/%3E%3C/svg%3E") repeat-y center/100% auto;opacity:.85}
+.holiday:before{left:0}
+.holiday:after{right:0;transform:scale(-1)}
+.host .panel,.host .board{isolation:isolate}
+.broadcast{padding-left:3.4vw;padding-right:4.2vw}
+.broadcast .logo{width:min(18.5vw,29vh);margin-bottom:0;filter:none}
+.broadcast .logo .present{display:none}
+.broadcast .pine{display:none}
+.broadcast .holiday .gifta{width:min(8vw,15vh);top:-1.6vh;left:-.75vw}
+.broadcast .holiday .giftb{width:min(6.7vw,12vh);top:-2vh;left:min(7vw,13vh)}
+.broadcast .holiday .giftc{width:min(7.5vw,13vh);top:-1vh;right:-2.6vw}
+.broadcast .holiday .giftd{top:61%;right:-2.9vw}
+.broadcast aside{padding-top:7vh;gap:1.55vh}
+.broadcast .orn{width:min(15.7vw,28.5vh)}
+.broadcast .holiday:before{top:26%;width:3.1vw}
+.phone .logo{width:min(44vw,22vh,258px)}
+.phone .logo .present{display:block;width:40%}
+.phone .holiday .present{display:none}
+.phone .holiday:before,.phone .holiday:after{width:5vw;opacity:.62}
+@media(min-aspect-ratio:2/1){.broadcast aside{gap:1vh}.broadcast .logo{width:25vh}.broadcast .orn{width:25vh}.host .logo{width:29vh}}
+@media(max-width:1120px){.host .logo{width:min(16vw,30vh)}.host header{grid-template-columns:1fr auto 1fr}.host nav a span{display:none}}
+@media(max-aspect-ratio:6/5){.broadcast aside{padding:0}.broadcast .logo{width:29vw}.broadcast .orn{width:12vw}.broadcast .holiday .giftb,.broadcast .holiday .giftc{display:none}.broadcast .holiday .gifta{width:10vw;top:.6vw;left:-2vw}.broadcast .holiday .giftd{top:0;width:10vw;right:-2vw}.broadcast .holiday:after,.broadcast .holiday:before{display:none}}
+@media(max-width:850px){.host{width:94%}.host .logo .present{width:31%}.host .logo .giftleft{right:102%}.host .logo .giftright{left:102%}.holiday:before,.holiday:after{width:2.5vw}.host .holiday .present{width:5.5vw}}
+@media(max-width:680px){
+.host header{grid-template-columns:1fr auto;min-height:0}
+.host .logo{width:min(42vw,22vh)}
+.host .logo .present{width:39%}
+.host .logo .giftleft{right:110%}
+.host .logo .giftright{left:110%}
+.host .holiday .present{display:none}
+.host .holiday:before,.host .holiday:after{width:3vw}
+.host .board{min-height:46vh}
+.broadcast .logo{width:25vw}
+.broadcast .holiday .gifta,.broadcast .holiday .giftd{width:9vw}
+}
+@media(max-height:520px) and (orientation:landscape){.host .board{min-height:290px}.host .logo .present{width:36%}.phone .logo{width:36vh}}

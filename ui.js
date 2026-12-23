@@ -16,8 +16,50 @@ qr:'M3 3H9V9H3ZM15 3H21V9H15ZM3 15H9V21H3ZM15 15V18H18V21H21M21 15H20M15 21H14',
 clock:'M21 13a9 9 0 1 1-18 0a9 9 0 1 1 18 0M10 1h4M12 8v5l3 2',
 reset:'M4 11a8 8 0 1 1 1 6M4 4v7h7',cup:'M6 3H18V10Q12 23 6 10ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 17V21M8 21H16'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
-const forest='<g fill="#67bd87"><path d="M1 71l18-21h-9l15-18h-7L32 10l10 22h-6l12 18h-9l14 21zM57 71l12-16h-5l11-14-2 12h5l-4 9h6l-3 9z"/><path fill="#fff5da" d="M23 23l9-13 6 13-7-4zM10 50l12-14-4 10zM1 71l16-18-6 13 13-3-7 8zM53 7l2 9 9 2-9 2-2 9-2-9-9-2 9-2zM5 22h3v3H5zM57 43h3v3h-3zM72 4h3v3h-3zM2 45h2v2H2z"/></g>'
-const logo='<div class="logo"><svg role="img" aria-label="СВОИ" viewBox="0 0 492 86">'+forest+'<g transform="translate(492) scale(-1 1)">'+forest+'</g><g transform="translate(92 6) skewX(-7)" fill="currentColor" fill-rule="evenodd"><path d="M77 31H49C46 16 28 20 28 38S46 59 49 45H77C74 85 0 90 0 38S74-10 77 31Z"/><path d="M80 2H123Q151 2 151 21Q151 32 139 36Q154 39 154 54Q154 74 127 74H80ZM106 18V30H118Q129 24 118 18ZM106 45V58H120Q132 51 120 45Z"/><ellipse cx="195" cy="38" rx="40" ry="38"/><path fill="#e73626" d="M195 5L200 26L220 15L208 33L230 38L208 43L220 61L200 50L195 71L190 50L170 61L182 43L160 38L182 33L170 15L190 26Z"/><path d="M237 2H264V37L288 2H313V74H286V39L262 74H237Z"/></g></svg></div>'
+const wordmark=`<svg role="img" aria-label="СВОИ" viewBox="0 0 482 165" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="nougat" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fffad5"/><stop offset=".27" stop-color="#ffdf81"/><stop offset=".6" stop-color="#ffbf3e"/><stop offset=".96" stop-color="#ffe89a"/></linearGradient>
+<g id="typeSvoi" fill-rule="evenodd">
+<path transform="rotate(-6 62 85)" d="M110 27L105 74H87Q83 43 62 46C34 50 38 123 67 121Q89 121 97 94L115 102C104 144 54 154 24 126C-8 94 9 23 62 24Q80 24 93 32L97 25Z"/>
+<path transform="rotate(-2 176 78)" d="M119 22L182 19C232 17 238 59 210 73C248 86 237 132 191 133L122 135L121 120L132 116L130 40L119 37ZM166 39L167 67C200 69 199 33 166 39ZM167 84L168 115C206 116 204 79 167 84Z"/>
+<path transform="rotate(5 291 78)" d="M290 18C361 17 364 135 291 135C216 136 217 20 290 18ZM290 38C264 38 268 116 291 115C315 115 316 38 290 38Z"/>
+<path transform="rotate(5 406 85)" d="M349 27H401V42L394 45V91L429 41L420 39V25H472V41L463 44V117L473 120V136H419V121L428 117V72L393 122L401 124V139H349V123L359 119V46L349 43Z"/>
+</g></defs>
+<g stroke-linejoin="round"><use href="#typeSvoi" y="6" stroke="#351016" stroke-width="16"/><use href="#typeSvoi" y="6" fill="#9c0a20" stroke="#bc102c" stroke-width="12"/><use href="#typeSvoi" stroke="#7f1122" stroke-width="10"/><use href="#typeSvoi" fill="url(#nougat)" stroke="#ffedac" stroke-width="2.4"/></g>
+<g fill="#c6e8ed"><path d="M13 57Q23 19 63 18Q76 18 89 23L95 20Q107 18 105 36Q104 44 99 42Q95 41 94 35Q82 42 74 35Q61 32 48 39Q39 50 32 45L26 48Q26 61 19 61Z"/><path d="M240 40Q253 8 281 11Q303 1 327 24Q338 35 328 41Q320 41 317 32Q307 35 301 29Q290 30 282 27Q266 36 256 32Q249 43 240 40Z"/></g>
+<g fill="#fffdf0"><path d="M14 54Q26 18 56 18Q64 9 78 17L91 21C104 14 109 34 100 35Q94 29 89 31Q79 36 70 30Q46 27 33 42Q20 42 14 54Z"/><path d="M241 37Q250 9 275 10Q301 0 322 18Q335 31 325 32Q315 25 306 26Q296 20 282 23Q256 31 257 26Z"/></g>
+<path d="M411 25Q397 4 376 9L380 16L366 21Q379 23 381 32Q395 24 411 30M413 25Q430 2 451 4L445 12L460 15L448 20L453 28Q432 20 416 32" fill="#18a260" stroke="#043522" stroke-width="3"/><path d="M388 18L411 27L439 13" fill="none" stroke="#a9d862" stroke-width="2.5"/>
+<g fill="#e21c33" stroke="#8c0c25" stroke-width="2"><circle cx="406" cy="21" r="9"/><circle cx="421" cy="24" r="9"/><circle cx="411" cy="34" r="9"/></g><path stroke="#fff4e0" stroke-linecap="round" stroke-width="4" d="M403 18h1M418 21h1M408 31h1"/>
+<path fill="#fffce8" d="M19 93L23 107L38 110L23 114L19 128L15 114L1 110L15 107ZM321 73L325 90L340 94L325 98L321 116L317 98L301 94L317 90ZM224 9L227 18L236 21L227 24L224 33L221 24L212 21L221 18Z"/>
+</svg>`
+function parcel(id,color,rot){
+ const [p,d,l,r,u,v]=[
+ ['#d62337','#700e25','#ff5960','#e69925','#ffed9c','#9e510a'],
+ ['#0f9666','#005040','#4acb88','#b90c2d','#ff7861','#6b0c1b'],
+ ['#f3b838','#b55513','#ffec93','#05804a','#78daa0','#00372c']
+ ][color]
+ const pattern=[
+ '<path fill="#fff4be" d="M12 1L14 10L23 12L14 14L12 23L10 14L1 12L10 10ZM0 -3a3 3 0 1 0 .1 0M24 -3a3 3 0 1 0 .1 0M0 21a3 3 0 1 0 .1 0M24 21a3 3 0 1 0 .1 0"/>',
+ '<path d="M-6 6L6 -6M-6 30L30 -6M18 30L30 18" stroke="#ffe8ac" stroke-width="6"/><path d="M0 19L19 0M19 24L24 19" stroke="#ffc449" stroke-width="2"/>',
+ '<path d="M0 12L12 0L24 12L12 24Z" stroke="#fffdca" fill="none" stroke-width="3"/><circle cx="12" cy="12" r="3" fill="#bb5516"/>'
+ ][color]
+ const rib='url(#r'+id+')',paper='url(#p'+id+')',patterned='url(#m'+id+')'
+ const loop=`<path d="M78 53C65 13 30 1 19 18C5 42 42 57 78 53Z" fill="${rib}" stroke="${v}" stroke-width="2"/><path fill="${v}" d="M70 49Q32 47 28 31C24 15 57 27 70 49Z"/><path d="M74 50Q47 27 29 29Q33 41 74 50" fill="${r}"/><path d="M19 26C29 5 54 17 66 34" fill="none" stroke="${u}" stroke-width="3"/>`
+ return `<svg class="present gift${id}" aria-hidden="true" viewBox="0 0 164 160" style="--tilt:${rot}deg"><defs><linearGradient id="p${id}" x2=".24" y2="1"><stop stop-color="${l}"/><stop offset=".25" stop-color="${p}"/><stop offset="1" stop-color="${d}"/></linearGradient><linearGradient id="r${id}" x2="1" y2=".13"><stop stop-color="${v}"/><stop offset=".23" stop-color="${u}"/><stop offset=".6" stop-color="${r}"/><stop offset=".86" stop-color="${u}"/><stop offset="1" stop-color="${v}"/></linearGradient><pattern id="m${id}" width="24" height="24" patternUnits="userSpaceOnUse">${pattern}</pattern></defs>
+ <g transform="translate(9 5)">
+ <g transform="matrix(1 .13 0 1 4 54)"><rect width="100" height="78" fill="${paper}"/><rect width="100" height="78" fill="${patterned}" opacity=".79"/><rect x="38" width="23" height="78" fill="${rib}"/><path fill="#1c030f" opacity=".3" d="M0 0h100v20H0z"/></g>
+ <g transform="matrix(1 -.46 0 1 104 67)"><rect width="35" height="78" fill="${d}"/><rect width="35" height="78" fill="${patterned}" opacity=".34"/><path fill="${r}" d="M10 0H25V78H10Z"/><path fill="#160515" opacity=".4" d="M0 0h35v20H0Z"/></g>
+ <path d="M0 47L40 30L144 42L106 61Z" fill="${l}"/><path d="M0 47L106 61V82L0 68Z" fill="${p}"/><path d="M106 61L144 42V64L106 82Z" fill="${d}"/>
+ <path fill="${rib}" d="M39 52L80 35L103 38L62 55V76L39 73Z"/><path fill="${r}" d="M15 41L29 35L133 48V69L118 76V55Z"/>
+ <path d="M0 47L106 61L144 42" stroke="#fff3be" stroke-width="2.2" fill="none" opacity=".75"/>
+ <path d="M67 43Q29 51 24 85L37 78L43 91Q45 57 77 48M74 43Q107 43 112 78L102 74L97 88Q91 61 69 49" fill="${rib}" stroke="${v}" stroke-width="1.5"/>
+ <g transform="translate(-7 -2)">${loop}<g transform="translate(152 0) scale(-1 1)">${loop}</g>
+ <rect x="64" y="36" width="23" height="21" rx="7" stroke="${v}" stroke-width="2" fill="${rib}"/></g></g></svg>`
+}
+const logo='<div class="logo">'+parcel('left',0,-15)+wordmark+parcel('right',1,14)+'</div>'
+const backdrop='<div class="holiday" aria-hidden="true">'+parcel('a',2,19)+parcel('b',0,-18)+parcel('c',1,18)+parcel('d',2,-14)+'</div>'
+
+
 const badges=[
  '<path d="M32 0L38 21L52 12L43 26L64 32L43 38L52 52L38 43L32 64L26 43L12 52L21 38L0 32L21 26L12 12L26 21Z"/>',
  '<path d="M34 1L4 37H25L17 63L60 23H38L51 1Z"/>',
@@ -171,18 +213,6 @@ function ornament(text,caption){
  let ticks=Array.from({length:60},(_,j)=>'<path d="M110 32v'+(j%5?4:9)+'" stroke="#fddc93" stroke-width="'+(j%5?1:2.5)+'" transform="rotate('+j*6+' 110 124)"/>').join('')
  return '<div class="orn"><svg viewBox="0 0 220 234" aria-hidden="true"><defs><linearGradient id="brass" x2="1" y2=".6"><stop stop-color="#b87520"/><stop offset=".23" stop-color="#ffe4a0"/><stop offset=".43" stop-color="#ba7624"/><stop offset=".69" stop-color="#ffecaa"/><stop offset="1" stop-color="#bb7026"/></linearGradient><radialGradient id="glass" cx=".35" cy=".2" r=".82"><stop stop-color="#ec5640"/><stop offset=".45" stop-color="#b31425"/><stop offset=".91" stop-color="#6c0c1a"/><stop offset="1" stop-color="#94201d"/></radialGradient></defs><circle cx="110" cy="12" r="10" stroke="url(#brass)" stroke-width="4" fill="none"/><rect x="89" y="12" width="42" height="19" rx="4" fill="url(#brass) #ffce75"/><circle cx="110" cy="124" r="101" fill="url(#glass) #c61b2c" stroke="url(#brass)" stroke-width="7"/><circle cx="110" cy="124" r="79" fill="none" stroke="#ffca70" opacity=".7"/>'+ticks+'<path d="M41 70Q68 28 128 40Q64 51 41 70" fill="#fff" opacity=".4"/><path fill="#ffe5ae" d="M110 173l3 9 10 2-10 2-3 9-3-9-10-2 10-2z"/></svg><div><span>'+caption+'</span><b>'+text+'</b></div></div>'
 }
-function garland(){
- let pine=''
- for(let i=0;i<9;i++){
- let needles=''
- for(let j=0;j<20;j++){
- let l=10+Math.sin(j*.16)*10
- needles+='<path d="M'+j*3+' 0l'+l+' -'+l+'m-'+l+' '+l+'l'+l+' '+l+'" stroke="'+['#205b43','#458364','#2b7456','#72a77b'][j%4]+'" stroke-width="2"/>'
- }
- pine+='<g transform="translate('+i*23+' '+(6+3*Math.sin(i))+') rotate('+(i%2?2:23)+')">'+needles+'</g>'
- }
- return '<svg class="pine" viewBox="0 0 260 100" aria-hidden="true">'+pine+'<g stroke="#d4ab59" fill="none"><path d="M43 13v47M107 13v27M186 10v24"/></g><circle cx="43" cy="65" r="15" fill="url(#glass) #c61b2c" stroke="#ffcf8a"/><path d="M29 64l7 4 7-5 7 5 7-4" stroke="#ffdd8a" fill="none" stroke-width="2"/><circle cx="107" cy="44" r="10" fill="url(#brass) #ffce75"/><circle cx="186" cy="37" r="6" fill="url(#glass) #c61b2c"/><g fill="#ffedb2">'+[8,30,57,78,101,132,161,182,205,234].map((x,i)=>'<circle cx="'+x+'" cy="'+(15+9*Math.sin(i*2))+'" r="3"/>').join('')+'</g></svg>'
-}
 function podium(i){
  let hot=s.phase==='question'&&s.who===i,wrong=s.phase==='question'&&s.block.includes(i)
  let win=s.phase==='win'&&s.score[i]===Math.max(...s.score)
@@ -205,7 +235,7 @@ function broadcast(p,count){
  body='<section class="stage '+(pics?'withPic':'')+'">'+(pics?picture(s.q,r):'')+'<section class="words"><h1>'+prompt+'</h1>'+(!r&&choices[s.q]?'<p>'+choices[s.q]+'</p>':'')+(!r&&s.q>=15&&s.q<20?'<small>Название выдумано для игры</small>':'')+'</section></section>'
  }else body=b?board():'<section class="stage closing">'+finalUI(false)+'</section>'
  main.className='screen broadcast'+(main.dataset.cue===p?'':' enter');main.dataset.cue=p
- main.innerHTML='<aside>'+logo+title+info+'<div id="status">'+status+'</div></aside>'+body+'<div class="roster">'+ids.map(podium).join('')+'</div>'+garland()+(p==='win'?'<div class="snowfall">'+Array.from({length:56},(_,i)=>'<i style="left:'+((i*37)%100)+'%;animation-delay:'+((i*13)%31)/10+'s"></i>').join('')+'</div>':'')
+ main.innerHTML=backdrop+'<aside>'+logo+title+info+'<div id="status">'+status+'</div></aside>'+body+'<div class="roster">'+ids.map(podium).join('')+'</div>'+(p==='win'?'<div class="snowfall">'+Array.from({length:56},(_,i)=>'<i style="left:'+((i*37)%100)+'%;animation-delay:'+((i*13)%31)/10+'s"></i>').join('')+'</div>':'')
  tick()
 }
 
@@ -214,12 +244,12 @@ function render(){
  main.dataset.phase=p
  if(phone){
  main.className='phone';main.style.setProperty('--c',colors[i])
- main.innerHTML=logo+'<div class="phoneTeam">'+badge(i)+teams[i]+'<strong>'+fmt(s.score[i])+'</strong></div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':q?question(true,i):r?'<h2>Вопрос сыгран</h2><p>'+esc(s.notice)+'</p>':finalUI(true,i))+'</section>';tick();return
+ main.innerHTML=backdrop+logo+'<div class="phoneTeam">'+badge(i)+teams[i]+'<strong>'+fmt(s.score[i])+'</strong></div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':q?question(true,i):r?'<h2>Вопрос сыгран</h2><p>'+esc(s.notice)+'</p>':finalUI(true,i))+'</section>';tick();return
  }
  let aud=lan?'#'+s.keys?.[3]:'#screen',count=s.used.filter(x=>Math.floor(x/30)===s.r).length
  if(!h){broadcast(p,count);return}
  main.className=(h?'host':'screen')+((q||r)&&s.q<30?' visual':'')
- main.innerHTML='<header><div class="round"><b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>'+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
+ main.innerHTML=backdrop+'<header><div class="round"><b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>'+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
  (h?'<nav>'+btn('sound',muted?'×':icon('sound'),'',false,'Звук')+'<a href="'+aud+'" target="_blank" rel="noopener" title="Экран для зрителей">'+icon('screen')+'<span>Экран</span></a>'+btn('join',icon('qr')+' Команды')+btn('reset',icon('reset'),'',false,'Начать заново')+'</nav>':'<div class="edition">Новогодний выпуск</div>')+'</header>'+
  (b?board():'<section class="panel">'+(q?question(false):r?solution():finalUI(false))+'</section>')+
  '<div class="scores">'+ids.map(score).join('')+'</div>'+
