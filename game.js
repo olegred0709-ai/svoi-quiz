@@ -101,11 +101,11 @@ const bank=`Мемология
 Кто написал «Краткость — сестра таланта»?|Антон Павлович Чехов.
 Кто произносит монолог «А судьи кто?» и в какой пьесе?|Александр Чацкий, «Горе от ума».
 Лудка
-Сделайте ставку. На кону 300 игровых очков.|Ставка
-Сделайте ставку. На кону 600 игровых очков.|Ставка
-Сделайте ставку. На кону 900 игровых очков.|Ставка
-Сделайте ставку. На кону 1 200 игровых очков.|Ставка
-Сделайте ставку. На кону 1 500 игровых очков.|Ставка`.split('\n')
+Красное, чёрное или зеро?|
+Красное, чёрное или зеро?|
+Красное, чёрное или зеро?|
+Красное, чёрное или зеро?|
+Красное, чёрное или зеро?|`.split('\n')
 const cakeRound=q=>q>=65&&q<70
 const cats=[],cards=[]
 bank.forEach((v,i)=>i%6?cards.push(v.split('|')):cats.push(v))
@@ -195,7 +195,7 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  for(const key of Object.keys(s))delete s[key]
  Object.assign(s,next)
  }
- else if(op==='back'&&p==='reveal'){s.phase='board';delete s.solution;s.q=null;s.mod=null}
+ else if(op==='back'&&p==='reveal'){s.phase='board';delete s.solution;s.draw=null;s.q=null;s.mod=null}
  else if(op==='clock'&&p==='board'){
  if(s.end){s.left=Math.max(0,s.end-now);s.end=0}else if(s.left)s.end=now+s.left
  }
@@ -270,12 +270,13 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  else if(p==='question'&&op==='demo'&&s.q>=35&&s.q<40)s.demo=true
  else if(p==='question'&&op==='skip')finish('Вопрос снят')
  else if(p==='question'&&s.who!==null&&((s.q<85&&['yes','no'].includes(op))||(s.q>=85&&op==='spin'&&ids.includes(x)))){
- let a=s.who,ok=op==='yes',mul=1,desc=''
- if(op==='spin'){let z=pick(9),v=z===8?2:z%2;desc=['Красное','Чёрное','Зеро'][v]+' · ';ok=x===v;if(v===2)mul=5}
+ let a=s.who,ok=op==='yes',mul=1
+ if(op==='spin'){let z=pick(9),v=z===8?2:z%2;s.draw=v;ok=x===v;if(v===2)mul=5}
  let delta=ok?s.price*mul:-s.price
  s.score[a]+=delta;s.block.push(a);s.who=null
- let msg=desc+(s.names?.[a]||teams[a])+' '+(delta>0?'+':'')+delta
- if(cakeRound(s.q)||m===5||ok||s.block.length===3||op==='spin')finish(msg)
+ let msg=(s.names?.[a]||teams[a])+' '+(delta>0?'+':'')+delta
+ if(op==='spin'){s.phase='reveal';s.solution=['Красное','Чёрное','Зеро'][s.draw];s.notice='';s.who=null}
+ else if(cakeRound(s.q)||m===5||ok||s.block.length===3)finish(msg)
  else s.notice=msg+' · Перехват!'
  }
  else if(p==='cut'&&op==='cut'&&s.themes.includes(x)){s.themes.splice(s.themes.indexOf(x),1);s.turn++;if(s.themes.length===1)s.phase='bet'}

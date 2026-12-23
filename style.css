@@ -419,3 +419,11 @@ main .event20 h1{font-size:min(5.1vw,7.7vh);overflow-wrap:anywhere}
 .resetChoices button{display:grid;text-align:left;justify-items:start;gap:.35em;white-space:normal}
 .resetChoices small{font-weight:500;line-height:1.35;color:inherit}
 .host nav button[data-a=resetMenu]{color:var(--pale);white-space:nowrap}
+
+.drawResult{display:grid;justify-items:center;gap:3vh;text-align:center}
+.drawResult i{width:clamp(72px,19vh,230px);aspect-ratio:1;border:1vh solid #f7cf77;box-shadow:0 .7vh #985723,0 1.4vh 2vh #001f1baa,inset 0 0 0 5px #fff3c42b;background:#d82e32;border-radius:50%}
+.drawResult.draw1 i{background:#111316}
+.drawResult.draw2 i{background:#15965a}
+main .drawResult h1{font-size:min(9vw,13vh);line-height:1.15;color:#fff4d7;margin:0}
+.phone .drawResult h1{font-size:11vw}
+.actions button[data-a="spin:1"]{background:#101316;color:white;border:1px solid #f7cf77}

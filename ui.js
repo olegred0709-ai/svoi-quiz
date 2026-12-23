@@ -276,7 +276,11 @@ function picture(q,reveal=false){
  const large=reveal&&[0,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,40,41,42,43,44,65,66,67,68,69].includes(q)
  return '<figure class="frame f'+q+'"><img alt="'+(reveal?(q>=10&&q<=14?'Афиша фильма':'Разгадка'):'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=25" draggable="false">'+'</figure>'
 }
+function drawResult(){
+ return '<div class="drawResult draw'+s.draw+'"><i aria-hidden="true"></i><h1>'+esc(s.solution)+'</h1></div>'
+}
 function solution(){
+ if(s.q>=85)return drawResult()+btn('back','К табло →','primary')
  return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(isBrain(s.q)?responseFor(s.q):s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+(isBrain(s.q)?'':'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a>')+'</div>':'')+'</section>'
 }
 
@@ -320,7 +324,7 @@ function eventCard(){
 
 function question(phone,i){
  let a=s.who,wait=s.ready>now(),busy=a!==null,lock=s.block.includes(i)
- let title='<div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div>'
+ let title=s.q>=85?(phone?'<div class="label">'+cards[s.q][0]+'</div>':''):'<div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div>'
  if(s.mod!=null)title+='<div class="gold">✦ '+mods[s.mod]+(s.mod===5&&s.price>(s.q%5+1)*(s.r+1)*100?' · ×2':'')+'</div>'
  if(wait)title+='<span id="delay"></span>'
  if(phone&&s.mod===5)return title+'<h2>'+(a===i?'Отвечаете только вы':'Отвечает «'+esc(teams[a])+'»')+'</h2><p>Одна попытка. Без передачи и перехвата.</p>'
@@ -370,10 +374,11 @@ function broadcast(p,count){
  if(q||r)info+='<div class="category">'+esc(cats[Math.floor(s.q/5)])+'</div>'
  if(q&&s.mod===5)info+='<div class="event"><b>Секрет'+(s.price>(s.q%5+1)*(s.r+1)*100?' · ×2':'')+'</b>Одна попытка. Без передачи и перехвата.</div>'
  else if(q&&s.mod!=null)info+='<div class="event"><b>Модификатор</b>'+mods[s.mod]+(s.mod===5&&s.price>(s.q%5+1)*(s.r+1)*100?' · ×2':'')+'</div>'
- let title=b?ornament(s.r+1,'Раунд'):regular?'<div class="value"><span>'+(r?'Ответ':'Раунд '+(s.r+1))+'</span><b>'+fmt(s.price)+'</b></div>':ornament('★','Финал')
+ let title=(q||r)&&s.q>=85?ornament(s.r+1,'Раунд'):b?ornament(s.r+1,'Раунд'):regular?'<div class="value"><span>'+(r?'Ответ':'Раунд '+(s.r+1))+'</span><b>'+fmt(s.price)+'</b></div>':ornament('★','Финал')
  let status=q?(s.ready>now()?'<span id="delay"></span>':s.who!=null?'Отвечает «'+teams[s.who]+'»':s.notice|| (s.mod===5?'Выбор ведущего':'Ждём нажатия')):regular?esc(b&&upNext()||s.notice):''
  let body=''
- if(q||r){
+ if(r&&s.q>=85)body='<section class="stage">'+drawResult()+'</section>'
+ else if(q||r){
  let prompt=r?esc(isBrain(s.q)?responseFor(s.q):s.solution):esc(cards[s.q][0])
  let pics=illustrated(s.q)
  body='<section class="stage '+(pics?(!r&&!prompt?'withPic solo':'withPic'):'')+'">'+(pics?picture(s.q,r):'')+'<section class="words"><h1>'+prompt+'</h1>'+(!r&&s.q>=15&&s.q<20?'<small>Название выдумано для игры</small>':'')+'</section></section>'
@@ -390,7 +395,7 @@ function render(){
  main.dataset.phase=p
  if(phone){
  main.className='phone';main.style.setProperty('--c',colors[i])
- main.innerHTML=backdrop+logo+'<div class="phoneTeam">'+badge(i)+teams[i]+points(s.score[i])+'</div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':e?eventCard():q?question(true,i):r?'<h2>Вопрос сыгран</h2><p>'+esc(s.notice)+'</p>':finalUI(true,i))+'</section>';tick();return
+ main.innerHTML=backdrop+logo+'<div class="phoneTeam">'+badge(i)+teams[i]+points(s.score[i])+'</div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':e?eventCard():q?question(true,i):r&&s.q>=85?drawResult():r?'<h2>Вопрос сыгран</h2><p>'+esc(s.notice)+'</p>':finalUI(true,i))+'</section>';tick();return
  }
  let aud=lan?'#'+s.keys?.[3]:'#screen',count=s.used.filter(x=>Math.floor(x/30)===s.r).length
  if(!h){broadcast(p,count);return}
