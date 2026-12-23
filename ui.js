@@ -274,10 +274,9 @@ function solution(){
 
 function upNext(){return s.double?'Следующий вопрос ×2':''}
 function eventCard(){
- const n=s.mod,t=s.task,pair=s.exchange,owner=t.owner,choose=op=>ids.filter(j=>j!==owner).map(j=>btn(op+':'+j,esc(teams[j]),'teamPick pick'+j)).join('')
+ const n=s.mod,t=s.task,owner=t.owner,choose=op=>ids.filter(j=>j!==owner).map(j=>btn(op+':'+j,esc(teams[j]),'teamPick pick'+j)).join('')
  let line='',sub='',controls='',heading=mods[n],stamp=['±','⇄','≈','×2','✕','?'][n]
- if(n===0)line=pair?'«'+esc(teams[pair[0]])+'» отдаёт 1 000 очков команде «'+esc(teams[pair[1]])+'».':'Счёт равный. Никто не отдаёт очки.'
- else if(n===3){
+ if(n===3){
  line='Следующий вопрос стоит вдвое больше.'
  sub='Верно — двойной выигрыш. Ошибка — двойной штраф.'
  }else if(t.done){
@@ -293,7 +292,7 @@ function eventCard(){
  if(h)controls=t.sent.length===3?btn('compare','Сравнить ответы','primary'):ids.map(j=>btn('guess:'+j,esc(teams[j])+(t.sent.includes(j)?' ✓':' · ввести'),'teamPick pick'+j,t.sent.includes(j))).join('')
  else if(ids.includes(Number(role)))controls=t.sent.includes(Number(role))?'<strong>Ответ принят</strong>':'<input id="estimate" aria-label="Ваше число" inputmode="numeric" maxlength="9" placeholder="Ваше число">'+btn('guess','Отправить','primary')
  }else if(owner===null){
- line=n===1?'Команда, открывшая ячейку, меняется счётом с соперником.':n===5?'Передайте вопрос сопернику. Только он сможет ответить.':'Отвечайте неправильно, пока ведущий не скажет «Стоп».'
+ line=n===0?'У команды, открывшей ячейку, весь счёт меняет знак. Плюс становится минусом и наоборот.':n===1?'Команда, открывшая ячейку, меняется счётом с соперником.':n===5?'Передайте вопрос сопернику. Только он сможет ответить.':'Отвечайте неправильно, пока ведущий не скажет «Стоп».'
  sub=(n===4?'За каждый неверный ответ +100. ':'')+'Кто открыл ячейку?'
  if(h)controls=choose('owner')
  }else if(n===4){

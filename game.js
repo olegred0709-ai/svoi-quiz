@@ -134,17 +134,31 @@ function shuffled(values){
  return a
 }
 function deal(used=[],previous={}){
- const pool=shuffled([0,1,2,3,4]),special={}
+ // Inclusion chances per game sum to 300. Three evenly spaced draws
+ // select distinct events, then a shuffle assigns one to each round.
+ const chances=[10,65,95,95,35],pool=[],special={}
+ let draw=pick(100)
+ for(const m of shuffled([0,1,2,3,4])){
+ if(draw<chances[m]){pool.push(m);draw+=100}
+ draw-=chances[m]
+ }
+ const events=shuffled(pool),secretRound=pick(3)
  for(let r=0;r<3;r++){
  const cells=shuffled(Array.from({length:30},(_,j)=>30*r+j).filter(k=>!used.includes(k)&&!(k in previous)))
- const secret=cells.find(k=>k<85)
+ const secret=r===secretRound?cells.find(k=>k<85):undefined
  if(secret!=null)special[secret]=5
- for(const k of cells.filter(k=>k!==secret).slice(0,r?2:1))special[k]=pool.pop()
+ const cell=cells.find(k=>k!==secret)
+ if(cell!=null)special[cell]=events[r]
  }
- return {rules:20,special,double:false,task:null,exchange:null,mod:null}
+ return {rules:22,special,double:false,task:null,mod:null}
 }
 function restoreBoard(s){
- if(s.rules===20)return s
+ if(s.rules===22)return s
+ if(s.rules===20&&s.used.length){
+ if(s.phase==='modifier'&&s.mod===0&&s.task?.done)s.task.result='Обмен по прежним правилам уже выполнен.'
+ s.rules=22
+ return s
+ }
  const doubled=s.queued?.includes(3)
  Object.assign(s,deal(s.used),{double:!!doubled})
  if(s.phase==='modifier'){s.phase='board';s.q=null}
@@ -185,24 +199,27 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  if(!s.end)s.end=now+s.left
  const event=s.special[x]
  s.used.push(x)
- Object.assign(s,{q:x,mod:null,notice:'',who:null,block:[],ready:0,price:(x%5+1)*(s.r+1)*100,exchange:null,task:null,draw:null})
+ Object.assign(s,{q:x,mod:null,notice:'',who:null,block:[],ready:0,price:(x%5+1)*(s.r+1)*100,task:null,draw:null})
  if(event==null){
  s.phase='question'
  if(s.double){s.mod=3;s.price*=2;s.double=false}
  }else{
  s.phase='modifier';s.mod=event
  const task=s.task={id:s.rev+1,owner:null,done:false,result:''}
- if(event===0){
- const [first,,last]=rank()
- if(s.score[first]!==s.score[last]){s.score[first]-=1000;s.score[last]+=1000;s.exchange=[first,last]}
- task.done=true
- }else if(event===3){s.double=true;task.done=true}
+ if(event===3){s.double=true;task.done=true}
  else if(event===2){task.index=pick(estimates.length);task.guesses={}}
  else if(event===4){task.count=0;task.step=0;task.order=shuffled(quick.map((_,j)=>j))}
  }
  }
- else if(p==='modifier'&&op==='owner'&&[1,4,5].includes(m)&&s.task.owner===null&&ids.includes(x)){
+ else if(p==='modifier'&&op==='owner'&&[0,1,4,5].includes(m)&&!s.task.done&&s.task.owner===null&&ids.includes(x)){
  s.task.owner=x
+ if(m===0){
+ const before=s.score[x]
+ s.score[x]=before===0?0:-before
+ const signed=v=>(v>0?'+':'')+v.toLocaleString('ru-RU').replace('-','−')
+ s.task.result='«'+name(x)+'»   '+signed(before)+' → '+signed(s.score[x])
+ s.task.done=true
+ }
  }
  else if(p==='modifier'&&op==='target'&&[1,5].includes(m)&&!s.task.done&&ids.includes(s.task.owner)&&ids.includes(x)&&x!==s.task.owner&&roundId===s.rev&&(h||i===s.task.owner)){
  let a=s.task.owner
@@ -233,7 +250,7 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  }else s.task.step++
  }
  else if(p==='modifier'&&op==='back'&&s.task.done){
- s.phase='board';s.q=null;s.mod=null;s.exchange=null;s.notice=s.task.result;s.task=null
+ s.phase='board';s.q=null;s.mod=null;s.notice=s.task.result;s.task=null
  }
  else if(p==='modifier'&&op==='cancelTask'&&!s.task.done){
  s.phase='board';s.q=null;s.mod=null;s.task=null;s.notice='Карточка снята'
