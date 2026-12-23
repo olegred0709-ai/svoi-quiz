@@ -1,0 +1,1 @@
+window.lan=false
