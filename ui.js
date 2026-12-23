@@ -89,13 +89,17 @@ const stored=q=>isBrain(q)?JSON.parse(localStorage.getItem('svoi-photo-'+q)||'nu
 const responseFor=q=>stored(q)?.name||cards[q][1]
 function photos(){
  if(!h)return
- dlg.innerHTML='<div class="row"><h2>Брейнротология</h2>'+btn('close','Закрыть')+'</div><p>Загрузите картинки без подписей. Имена увидит только ведущий до раскрытия ответа. Карточки сохраняются в этом браузере.</p><div class="photos">'+[30,31,32,33,34].map(q=>{
- let card=stored(q)
- return '<form data-photo="'+q+'"><b>'+((q-29)*200)+'</b><img alt="" '+(card?'src="'+card.src+'"':'hidden')+'><label>Фото<input type="file" accept="image/jpeg,image/png,image/webp" '+(card?'':'required')+'></label><input aria-label="Имя" maxlength="64" required placeholder="Имя"><button type="submit">Сохранить</button></form>'
+ dlg.innerHTML='<div class="row"><h2>Брейнротология</h2>'+btn('close','Закрыть')+'</div><p>Все пять карточек готовы. Замены сохраняются только в этом браузере.</p><div class="photos">'+[30,31,32,33,34].map(q=>{
+ let card=stored(q)||{src:'photo/q'+q+'.webp'}
+ return '<form data-photo="'+q+'"><b>'+((q-29)*200)+'</b><img alt="" '+(card?'src="'+card.src+'"':'hidden')+'><label>Фото<input type="file" accept="image/jpeg,image/png,image/webp" '+(card?'':'required')+'></label><input aria-label="Имя" maxlength="64" required placeholder="Имя"><button type="submit">Сохранить</button><button type="button" class="restore" title="Вернуть исходную карточку">↺</button></form>'
  }).join('')+'</div>'
  for(let form of dlg.querySelectorAll('form')){
  let q=+form.dataset.photo,file=form.querySelector('input[type=file]'),name=form.querySelector('[aria-label]'),preview=form.querySelector('img'),save=form.querySelector('button')
- let src=stored(q)?.src;name.value=stored(q)?.name||''
+ let src=preview.getAttribute('src');name.value=responseFor(q)
+ form.querySelector('.restore').onclick=()=>{
+ if(!confirm('Вернуть исходные фото и имя для этой карточки?'))return
+ localStorage.removeItem('svoi-photo-'+q);photos()
+ }
  name.oninput=()=>save.textContent='Сохранить'
  file.onchange=async()=>{
  if(!file.files[0])return
@@ -353,7 +357,7 @@ function action(b){
  if(op==='reverse'||op==='normal')return bundled(op==='reverse')
  if(op==='stop'){trackId=null;stopTrack();if(!track){loading='';render()}return}
  if(op==='demo'||op==='sound')stopTrack()
- if(op==='photos'||op==='open'&&isBrain(x)&&!stored(x)&&cards[x][1]==='Загрузите изображение и имя')return photos()
+ if(op==='photos')return photos()
  if(op==='guide')return guide(x)
  if(op==='rounds')return rounds()
  if(op==='jump'){dlg.close();return send('jump',x)}
