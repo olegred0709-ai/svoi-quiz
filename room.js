@@ -17,14 +17,14 @@ function showRoom(){
  dlg.innerHTML='<div class="row"><h2>Подключить команды</h2>'+btn('close','Закрыть')+'</div><p id="cloud">'+esc(cloud)+'</p><div class="qr">'+ids.map(i=>{
  let url=location.origin+location.pathname+'#join-'+room+'-'+i+'-'+tokens[i]
  let qr=qrcode(0,'M');qr.addData(url);qr.make()
- return '<section><h3 data-seat="'+i+'" style="color:'+colors[i]+'">'+teams[i]+(seats[i]?.open?' ●':'')+'</h3>'+qr.createSvgTag(4,16)+'<input readonly value="'+url+'" onclick="this.select()">'+btn('copy:'+i,'Копировать')+'</section>'
- }).join('')+'</div><p>Один телефон на команду. Оставьте вкладку ведущего открытой. Зелёная точка у счёта означает связь.</p><small>Без телефонов — клавиши 1, 2, 3</small>'
+ return '<section><h3 data-seat="'+i+'" style="color:'+colors[i]+'">'+teams[i]+(seats[i]?.open?' ●':'')+'</h3>'+qr.createSvgTag(4,16)+'<input readonly value="'+url+'" onclick="this.select()">'+btn('copy:'+i,'Скопировать ссылку')+'</section>'
+ }).join('')+'</div><p>По одному телефону на команду. Не закрывайте эту вкладку.</p><small>Без телефонов — клавиши 1, 2, 3</small>'
  if(!dlg.open)dlg.showModal()
 }
 function hostRoom(){
  sessionStorage.room=room;sessionStorage.seats=JSON.stringify(tokens)
  peer=new Peer('svoi-'+room)
- peer.on('open',()=>{cloud='Комната открыта · сканируйте свой QR-код';hostView()})
+ peer.on('open',()=>{cloud='Сканируйте код своей команды';hostView()})
  peer.on('error',e=>{
  cloud=e.type==='unavailable-id'?'Комната уже открыта. Закройте дубликат вкладки и обновите страницу.':'Нет связи с PeerJS. Проверьте сеть или используйте клавиши 1, 2, 3.'
  hostView()
