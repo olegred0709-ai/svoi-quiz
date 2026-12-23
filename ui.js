@@ -184,22 +184,45 @@ function board(){
  }
  return a+'</div>'
 }
-const choices={
- 3:'Сто   /   Тысяча   /   Миллион',
- 4:'Опера   /   Рэп   /   Кантри',
- 10:'Один дома   /   Эльф   /   Гринч',
- 11:'Дневник памяти   /   Ла-Ла Ленд   /   Титаник',
- 12:'Джуманджи   /   Парк юрского периода   /   Аватар',
- 13:'Послезавтра   /   2012   /   Геошторм',
- 14:'Двойной форсаж   /   Форсаж 5   /   Токийский дрифт',
- 29:'Медь   /   Золото   /   Железо'
+const memes=[
+ ['Я в 23:59','когда все просят сказать тост'],
+ ['Я выучил один билет','И вытянул его. Очень вау.'],
+ ['Зайди ко мне после урока','Без родителей. С кормом.'],
+ ['Учитель сказал «работаем в парах»','А твой друг сегодня дома'],
+ ['Когда к доске вызвали','твоего тёзку'],
+ ['Когда в ответе минус три','а найти надо было возраст'],
+ ['Я в сентябре','«В этом году точно пойду в зал»'],
+ ['Последний, кто выйдет из класса,','стирает с доски'],
+ ['Когда за класс забил 10 голов','а по физре всё равно 4'],
+ ['Я просто хотел сесть','но стул уже участвует в драке']
+]
+function joke(i){
+ if(!memes[i])return ''
+ let [a,b]=memes[i]
+ return '<div class="punch"><strong>'+a+'</strong><strong>'+b+'</strong></div>'
 }
+function guide(tab=s.r){
+ if(!h)return
+ let sections=tab===3?finals.map(([name,q,a])=>[name,[[q,a]]]):cats.slice(tab*6,tab*6+6).map((name,k)=>[name,cards.slice(tab*30+k*5,tab*30+k*5+5)])
+ dlg.innerHTML='<div class="row"><h2>Ответы ведущего</h2>'+btn('close','Закрыть')+'</div><div class="actions">'+[0,1,2,3].map(i=>btn('guide:'+i,i===3?'Финал':'Раунд '+(i+1),i===tab?'primary':'')).join('')+'</div><section class="keys">'+sections.map(([name,items],k)=>'<h3>'+esc(name)+'</h3>'+items.map(([q,a],j)=>'<article><b>'+(tab===3?'':(tab+1)*(j+1)*100)+'</b><div>'+esc(q||'Фото '+(j+1))+'<strong>'+esc(tab===2&&k===5?'Исход определяет колесо. Зеро даёт ×5.':a)+'</strong></div></article>').join('')).join('')+'</section>'
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
+}
+function rounds(){
+ if(!h)return
+ dlg.innerHTML='<div class="row"><h2>Перейти к раунду</h2>'+btn('close','Закрыть')+'</div><p>Команды, очки и сыгранные вопросы сохранятся. Текущий вопрос закроется. Таймер выбранного раунда начнётся заново.</p><div class="actions">'+[0,1,2,3].map(i=>btn('jump:'+i,i===3?'Финал':'Раунд '+(i+1),i===s.r+1?'primary':'')).join('')+'</div>'
+ dlg.showModal()
+}
+function peek(answer){
+ return '<details class="secret"><summary>Посмотреть ответ</summary><div class="answer">'+esc(answer)+'</div></details>'
+}
+
 function picture(q,reveal=false){
  const large=reveal&&[0,2,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24,25].includes(q)
  return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp" draggable="false"></figure>'
 }
 function solution(){
- return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(s.solution)+'</h1><p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a></div>':'')+'</section>'
+ return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(s.solution)+'</h1>'+joke(s.q)+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a></div>':'')+'</section>'
 }
 
 
@@ -210,13 +233,12 @@ function question(phone,i){
  if(wait)title+='<span id="delay"></span>'
  if(phone)return title+btn('buzz',busy?(a===i?'Отвечай':teams[a]):lock?'Пас':s.mod===5?'Выбор':wait?'…':'ЖМИ',busy&&a!==i?'buzz taken':'buzz',busy||lock||wait||s.mod===5)
  let photo=s.q<30,body=(photo?picture(s.q)+'<section class="copy">':'')+title+'<h1>'+cards[s.q][0]+'</h1>'
- if(choices[s.q])body+='<p class="choices">'+choices[s.q]+'</p>'
  if(s.q>=15&&s.q<=19)body+='<small>Название выдумано для игры</small>'
  if(s.q>=75&&s.q<80&&h)body+=btn('play',icon('sound')+' Воспроизвести')
  if(s.q>=35&&s.q<40&&!s.demo){
  body=title+'<h1>Угадайте трек</h1>'
  if(h)body+='<div><input type="file" id="track" accept="audio/*"><p>'+esc(loading)+'</p></div><div class="actions">'+btn('reverse','◀ Наоборот','primary',!track)+btn('normal','▶ Обычно','',!track)+btn('stop','Стоп')+btn('demo','Текстовая загадка')+'</div>'
- }else if(h&&s.q<85)body+='<div class="answer">Ответ · '+cards[s.q][1]+'</div>'
+ }else if(h&&s.q<85)body+=peek(cards[s.q][1])
  if(busy)body+='<div style="color:'+colors[a]+'">Отвечает команда «'+teams[a]+'»</div>'
  else body+='<div>'+(s.notice|| (s.mod===5?'Кто отвечает?':'Ждём нажатия'))+'</div>'
  if(h)body+='<div class="actions">'+(!busy?ids.map(t=>btn('buzz:'+t,(t+1)+' · '+teams[t],'',wait||s.block.includes(t))).join(''):s.q>=85?['Красное','Чёрное','Зеро'].map((v,j)=>btn('spin:'+j,v,['bad','','good'][j])).join(''):btn('yes','Верно','good')+btn('no','Неверно','bad'))+btn('skip',s.q<30?'Раскрыть':'Пропустить')+'</div>'
@@ -235,6 +257,7 @@ function finalUI(phone,i){
  return a+'<div id="submit" class="actions"><input id="entry" maxlength="160" '+(bet?'type="number" min="0" max="'+Math.max(0,s.score[i])+'" placeholder="От 0 до '+Math.max(0,s.score[i])+'"':'placeholder="Ваш ответ"')+'>'+btn('enter','Отправить','primary')+'</div>'
  }
  a+='<div class="actions">'+ids.map(j=>done.includes(''+j)?'<b>'+teams[j]+' ✓</b>':h?btn('manual:'+j,'Ввести · '+teams[j]):'<b>'+teams[j]+' …</b>').join(' ')+'</div>'
+ if(h&&['bet','answer'].includes(p))a+=peek((bet?f[1]+' — ':'')+f[2])
  if(h)a+=bet?btn('start','Открыть вопрос · 60 с','primary',done.length<3):'<div id="judge">'+btn('judge','Проверить','primary',true)+'</div>'
  return a
 }
@@ -261,7 +284,8 @@ function broadcast(p,count){
  if(q||r){
  let prompt=r?esc(s.solution):s.q>=35&&s.q<40&&!s.demo?'Угадайте трек':esc(cards[s.q][0])
  let pics=s.q<30
- body='<section class="stage '+(pics?'withPic':'')+'">'+(pics?picture(s.q,r):'')+'<section class="words"><h1>'+prompt+'</h1>'+(!r&&choices[s.q]?'<p>'+choices[s.q]+'</p>':'')+(!r&&s.q>=15&&s.q<20?'<small>Название выдумано для игры</small>':'')+'</section></section>'
+ body='<section class="stage '+(pics?(!r&&!prompt?'withPic solo':'withPic'):'')+'">'+(pics?picture(s.q,r):'')+'<section class="words"><h1>'+prompt+'</h1>'+ (r?joke(s.q):'')+(!r&&s.q>=15&&s.q<20?'<small>Название выдумано для игры</small>':'')+'</section></section>'
+ if(!r&&!prompt)body='<section class="stage withPic solo">'+picture(s.q)+'</section>'
  }else body=b?board():'<section class="stage closing">'+finalUI(false)+'</section>'
  main.className='screen broadcast'+(main.dataset.cue===p?'':' enter');main.dataset.cue=p
  main.innerHTML=backdrop+'<aside>'+logo+title+info+'<div id="status">'+status+'</div></aside>'+body+'<div class="roster">'+ids.map(podium).join('')+'</div>'+(p==='win'?'<div class="snowfall">'+Array.from({length:56},(_,i)=>'<i style="left:'+((i*37)%100)+'%;animation-delay:'+((i*13)%31)/10+'s"></i>').join('')+'</div>':'')
@@ -278,11 +302,11 @@ function render(){
  let aud=lan?'#'+s.keys?.[3]:'#screen',count=s.used.filter(x=>Math.floor(x/30)===s.r).length
  if(!h){broadcast(p,count);return}
  main.className=(h?'host':'screen')+((q||r)&&s.q<30?' visual':'')
- main.innerHTML=backdrop+'<header><div class="round"><b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>'+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
+ main.innerHTML=backdrop+'<header><div class="round">'+btn('rounds','<b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>','switch',false,'Пропустить раунд или перейти к другому')+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
  (h?'<nav>'+btn('sound',muted?'×':icon('sound'),'',false,'Звук')+'<a href="'+aud+'" target="_blank" rel="noopener" title="Экран для зрителей">'+icon('screen')+'<span>Экран</span></a>'+btn('join',icon('qr')+' Команды')+btn('reset',icon('reset'),'',false,'Начать заново')+'</nav>':'<div class="edition">Новогодний выпуск</div>')+'</header>'+
  (b?board():'<section class="panel">'+(q?question(false):r?solution():finalUI(false))+'</section>')+
  '<div class="scores">'+ids.map(score).join('')+'</div>'+
- (b&&(h||s.notice)?'<footer>'+(h?'<div class="meter"><a class="source" href="sources.html" target="_blank" rel="noopener">Источники</a><b>'+count+' / 30</b><i style="--progress:'+count/30*100+'%"></i></div>':'')+'<span id="status">'+esc(s.notice||'')+'</span>'+(h?btn('round:'+(s.r+1),s.r===2?'В финал →':'Следующий раунд →'):'')+'</footer>':'')
+ (b&&(h||s.notice)?'<footer>'+(h?'<div class="meter"><a class="source" href="sources.html" target="_blank" rel="noopener">Источники</a><b>'+count+' / 30</b><i style="--progress:'+count/30*100+'%"></i></div>':'')+'<span id="status">'+esc(s.notice||'')+'</span>'+(h?btn('guide:'+s.r,'Ответы')+btn('round:'+(s.r+1),s.r===2?'В финал →':'Пропустить раунд →'):'')+'</footer>':'')
  tick()
 }
 
@@ -297,6 +321,9 @@ function action(b){
  if(op==='reverse'||op==='normal')return playTrack(op==='reverse')
  if(op==='stop')return stopTrack()
  if(op==='demo'||op==='sound')stopTrack()
+ if(op==='guide')return guide(x)
+ if(op==='rounds')return rounds()
+ if(op==='jump'){dlg.close();return send('jump',x)}
  if(op==='join')return join()
  if(op==='copy'){
  let input=document.querySelectorAll('.qr input')[x];input.select()
@@ -311,7 +338,7 @@ function action(b){
  if(op.endsWith('mark'))return send('mark',op==='yesmark',x)
  if(op==='buzz')return send(op,null,h?x:Number(role))
  if(op==='reset'&&!confirm('Обнулить счёт и освободить все места для новой игры?'))return
- if(op==='round'&&!confirm('Завершить раунд? Вернуться к нему будет нельзя.'))return
+ if(op==='round'&&!confirm('Перейти дальше? Счёт и сыгранные вопросы сохранятся.'))return
  send(op,x)
 }
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(b&&!b.disabled&&!b.classList.contains('buzz'))action(b)})
