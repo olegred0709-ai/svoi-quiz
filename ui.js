@@ -128,7 +128,7 @@ async function bundled(reverse){
  let id=trackId=Symbol()
  try{
  loading='Загрузка…';render()
- let r=await fetch('audio/q'+q+'.mp3')
+ let r=await fetch('audio/q'+q+'.mp3?v=18')
  if(!r.ok)throw Error()
  let b=await audio.decodeAudioData(await r.arrayBuffer())
  if(id!==trackId||s.q!==q)return
