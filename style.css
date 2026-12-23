@@ -414,3 +414,8 @@ main .event20 h1{font-size:min(5.1vw,7.7vh);overflow-wrap:anywhere}
 
 [data-phase=reveal] .frame:is(.f5,.f6,.f7,.f8,.f9,.f10,.f11,.f12,.f13,.f14) img{width:auto;height:auto;max-width:100%;max-height:58vh;object-fit:contain;transform:none}
 @media(max-width:680px){[data-phase=reveal] .frame:is(.f5,.f6,.f7,.f8,.f9,.f10,.f11,.f12,.f13,.f14) img{max-width:82vw;max-height:30vh}}
+
+.resetChoices{display:grid;gap:.8em;margin-top:1em}
+.resetChoices button{display:grid;text-align:left;justify-items:start;gap:.35em;white-space:normal}
+.resetChoices small{font-weight:500;line-height:1.35;color:inherit}
+.host nav button[data-a=resetMenu]{color:var(--pale);white-space:nowrap}

@@ -134,15 +134,7 @@ function shuffled(values){
  return a
 }
 function deal(used=[],previous={}){
- // Inclusion chances per game sum to 300. Three evenly spaced draws
- // select distinct events, then a shuffle assigns one to each round.
- const chances=[10,65,95,95,35],pool=[],special={}
- let draw=pick(100)
- for(const m of shuffled([0,1,2,3,4])){
- if(draw<chances[m]){pool.push(m);draw+=100}
- draw-=chances[m]
- }
- const events=shuffled(pool),secretRound=pick(3)
+ const special={},events=shuffled([0,1,2,3,4]).slice(0,3),secretRound=pick(3)
  for(let r=0;r<3;r++){
  const cells=shuffled(Array.from({length:30},(_,j)=>30*r+j).filter(k=>!used.includes(k)&&!(k in previous)))
  const secret=r===secretRound?cells.find(k=>k<85):undefined
@@ -150,13 +142,18 @@ function deal(used=[],previous={}){
  const cell=cells.find(k=>k!==secret)
  if(cell!=null)special[cell]=events[r]
  }
- return {rules:22,special,double:false,task:null,mod:null}
+ return {rules:26,special,double:false,task:null,mod:null}
 }
 function restoreBoard(s){
- if(s.rules===22)return s
+ if(s.rules===26)return s
+ if(s.rules===22){
+ if(!s.used.length)s.special=deal([],s.special).special
+ s.rules=26
+ return s
+ }
  if(s.rules===20&&s.used.length){
  if(s.phase==='modifier'&&s.mod===0&&s.task?.done)s.task.result='Обмен по прежним правилам уже выполнен.'
- s.rules=22
+ s.rules=26
  return s
  }
  const doubled=s.queued?.includes(3)
@@ -183,11 +180,21 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  if(!h&&!ids.includes(i))return
  if(!h&&!['buzz','bet','answer','target','guess'].includes(op))return
  // Once handed off, a secret can only be graded or the whole game reset.
- if(p==='question'&&m===5&&(!h||!['yes','no','reset'].includes(op)))return
+ if(p==='question'&&m===5&&(!h||!['yes','no','reset','rematch'].includes(op)))return
  const name=j=>s.names?.[j]||teams[j]
  const rank=()=>ids.slice().sort((a,b)=>s.score[b]-s.score[a])
  const finish=msg=>{if(s.q!=null&&(s.q<35||s.q>=40&&s.q<45||s.q>=60&&s.q<70)){s.phase='reveal';s.solution=cards[s.q][1];s.notice=msg;s.who=null;return}s.phase='board';s.notice=msg;s.mod=null;s.who=null;s.q=null}
- if(op==='reset'){delete s.solution;Object.assign(s,fresh(s.special),{rev:s.rev})}
+ if(op==='reset'||op==='resetQuestions'||op==='rematch'){
+ const next=fresh(s.special)
+ next.rev=s.rev
+ if(op!=='reset'){next.names=s.names;next.members=s.members}
+ if(op==='resetQuestions'){
+ next.r=s.r;next.left=s.r?1800000:1500000;next.score=s.score
+ next.notice='Все 90 вопросов снова доступны'
+ }
+ for(const key of Object.keys(s))delete s[key]
+ Object.assign(s,next)
+ }
  else if(op==='back'&&p==='reveal'){s.phase='board';delete s.solution;s.q=null;s.mod=null}
  else if(op==='clock'&&p==='board'){
  if(s.end){s.left=Math.max(0,s.end-now);s.end=0}else if(s.left)s.end=now+s.left

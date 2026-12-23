@@ -249,9 +249,18 @@ function guide(tab=s.r){
  if(!dlg.open)dlg.showModal()
  dlg.scrollTop=0
 }
+function resetMenu(){
+ if(!h)return
+ const locked=s.phase==='question'&&s.mod===5
+ dlg.innerHTML='<div class="row"><h2>Сброс</h2>'+btn('close','Отмена')+'</div><div class="resetChoices">'+
+ btn('resetQuestions','<b>Сбросить вопросы</b><small>'+(locked?'Сначала оцените ответ на секрет.':'Открыть все 90 ячеек и обновить таймер. Раунд, очки и команды сохранятся.')+'</small>','primary',locked)+
+ btn('rematch','<b>Новая игра с теми же командами</b><small>Первый раунд, все вопросы и нулевой счёт. Телефоны останутся подключены.</small>')+
+ btn('reset','<b>Полный сброс</b><small>Начать заново, обнулить очки и освободить места для других команд.</small>','bad')+'</div>'
+ if(!dlg.open)dlg.showModal()
+}
 function rounds(){
  if(!h)return
- dlg.innerHTML='<div class="row"><h2>Перейти к раунду</h2>'+btn('close','Закрыть')+'</div><p>Команды, очки и сыгранные вопросы сохранятся. Текущий вопрос закроется. Таймер выбранного раунда начнётся заново.</p><div class="actions">'+[0,1,2,3].map(i=>btn('jump:'+i,i===3?'Финал':'Раунд '+(i+1),i===s.r+1?'primary':'')).join('')+'</div>'
+ dlg.innerHTML='<div class="row"><h2>Перейти к раунду</h2>'+btn('close','Закрыть')+'</div><p>Команды, очки и сыгранные вопросы сохранятся. Текущий вопрос закроется. Таймер выбранного раунда начнётся заново.</p><div class="actions">'+[0,1,2,3].map(i=>btn('jump:'+i,i===3?'Финал':'Раунд '+(i+1),i===s.r+1?'primary':'')).join('')+btn('resetMenu','Сброс…')+'</div>'
  dlg.showModal()
 }
 function peek(answer){
@@ -387,7 +396,7 @@ function render(){
  if(!h){broadcast(p,count);return}
  main.className=(h?'host':'screen')+((q||r)&&illustrated(s.q)?' visual':'')
  main.innerHTML=backdrop+'<header><div class="round">'+btn('rounds','<b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>','switch',q&&s.mod===5,q&&s.mod===5?'Сначала оцените ответ':'Пропустить раунд или перейти к другому')+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
- (h?'<nav>'+btn('sound',muted?'×':icon('sound'),'',false,'Звук')+'<a href="'+aud+'" target="_blank" rel="noopener" title="Экран для зрителей">'+icon('screen')+'<span>Экран</span></a>'+btn('join',icon('qr')+' Команды')+btn('reset',icon('reset'),'',false,'Начать заново')+'</nav>':'<div class="edition">Новогодний выпуск</div>')+'</header>'+
+ (h?'<nav>'+btn('sound',muted?'×':icon('sound'),'',false,'Звук')+'<a href="'+aud+'" target="_blank" rel="noopener" title="Экран для зрителей">'+icon('screen')+'<span>Экран</span></a>'+btn('join',icon('qr')+' Команды')+btn('resetMenu',icon('reset')+' Сброс','',false,'Сбросить вопросы или начать новую игру')+'</nav>':'<div class="edition">Новогодний выпуск</div>')+'</header>'+
  (b?board():'<section class="panel">'+(e?eventCard():q?question(false):r?solution():finalUI(false))+'</section>')+
  '<div class="scores">'+ids.map(score).join('')+'</div>'+
  (b&&(h||s.notice)?'<footer>'+(h?'<div class="meter"><a class="source" href="sources.html" target="_blank" rel="noopener">Источники</a><b>'+count+' / 30</b><i style="--progress:'+count/30*100+'%"></i></div>':'')+'<span id="status">'+esc(upNext()||s.notice||'')+'</span>'+(h?(s.r===1?btn('photos','Фото'):'')+btn('guide:'+s.r,'Ответы')+btn('round:'+(s.r+1),s.r===2?'В финал →':'Пропустить раунд →'):'')+'</footer>':'')
@@ -430,7 +439,13 @@ function action(b){
  if(op==='manual')return submit(x,prompt(teams[x]+(s.phase==='bet'?' · Ставка от 0 до '+Math.max(0,s.score[x]):' · Ответ')))
  if(op.endsWith('mark'))return send('mark',op==='yesmark',x)
  if(op==='buzz')return send(op,null,h?x:Number(role))
- if(op==='reset'&&!confirm('Обнулить счёт и освободить все места для новой игры?'))return
+ if(op==='resetMenu')return resetMenu()
+ if(['resetQuestions','rematch','reset'].includes(op)){
+ if(op!=='resetQuestions'&&!b.dataset.confirm){
+ b.dataset.confirm='yes';b.innerHTML='<b>Подтвердить '+(op==='reset'?'полный сброс':'новую игру')+'?</b>';return
+ }
+ dlg.close();return send(op)
+ }
  if(op==='round'&&!confirm('Перейти дальше? Счёт и сыгранные вопросы сохранятся.'))return
  send(op,x)
 }
