@@ -66,14 +66,17 @@ const badges=[
  '<path fill-rule="evenodd" d="M0 32a32 32 0 1 0 64 0a32 32 0 1 0-64 0M30 7v19L16 13Q21 8 30 7M34 7v19l14-13Q43 8 34 7M51 16L38 30h19Q56 21 51 16M57 34H38l13 14Q56 43 57 34M48 51L34 38v19Q43 56 48 51M30 57V38L16 51Q21 56 30 57M13 48L26 34H7Q8 43 13 48M7 30H26L13 16Q8 21 7 30"/>'
 ]
 const badge=i=>'<svg aria-hidden="true" viewBox="0 0 64 64" fill="currentColor">'+badges[i]+'</svg>'
+function points(value){
+ return '<strong'+(value<0?' class="minus"':'')+'>'+fmt(value)+'</strong>'
+}
 function score(j){
  const hot=s.phase==='question'&&s.who===j
- return '<div class="score '+(hot?'active':'')+'" style="--c:'+colors[j]+'">'+badge(j)+'<b>'+teams[j]+'</b>'+(h?'<span class="key '+(s.online?.[j]?'on':'')+'">'+(j+1)+'</span>':'')+'<strong>'+fmt(s.score[j])+'</strong></div>'
+ return '<div class="score '+(hot?'active':'')+'" style="--c:'+colors[j]+'">'+badge(j)+'<b>'+teams[j]+'</b>'+(h?'<span class="key '+(s.online?.[j]?'on':'')+'">'+(j+1)+'</span>':'')+points(s.score[j])+'</div>'
 }
 
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const btn=(a,b,c='',disabled=false,title='')=>'<button class="'+c+'" data-a="'+a+'" '+(disabled?'disabled':'')+' title="'+title+'">'+b+'</button>'
-const fmt=n=>n.toLocaleString('ru-RU'),tm=()=>'<span class="clock">'+icon('clock')+'<span id="time"></span></span>'
+const fmt=n=>n.toLocaleString('ru-RU').replace('-','−'),tm=()=>'<span class="clock">'+icon('clock')+'<span id="time"></span></span>'
 function initSound(){if(!audio)audio=new AudioContext();audio.resume()}
 function tone(freq,d=.16,t=0,type='sine'){
  if(!audio||muted)return
@@ -184,23 +187,6 @@ function board(){
  }
  return a+'</div>'
 }
-const memes=[
- ['Я в 23:59','когда все просят сказать тост'],
- ['Я выучил один билет','И вытянул его. Очень вау.'],
- ['Зайди ко мне после урока','Без родителей. С кормом.'],
- ['Учитель сказал «работаем в парах»','А твой друг сегодня дома'],
- ['Когда к доске вызвали','твоего тёзку'],
- ['Когда в ответе минус три','а найти надо было возраст'],
- ['Я в сентябре','«В этом году точно пойду в зал»'],
- ['Последний, кто выйдет из класса,','стирает с доски'],
- ['Когда за класс забил 10 голов','а по физре всё равно 4'],
- ['Я просто хотел сесть','но стул уже участвует в драке']
-]
-function joke(i){
- if(!memes[i])return ''
- let [a,b]=memes[i]
- return '<div class="punch"><strong>'+a+'</strong><strong>'+b+'</strong></div>'
-}
 function guide(tab=s.r){
  if(!h)return
  let sections=tab===3?finals.map(([name,q,a])=>[name,[[q,a]]]):cats.slice(tab*6,tab*6+6).map((name,k)=>[name,cards.slice(tab*30+k*5,tab*30+k*5+5)])
@@ -219,10 +205,10 @@ function peek(answer){
 
 function picture(q,reveal=false){
  const large=reveal&&[0,2,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24,25].includes(q)
- return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp" draggable="false"></figure>'
+ return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=9" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
 }
 function solution(){
- return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(s.solution)+'</h1>'+joke(s.q)+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a></div>':'')+'</section>'
+ return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a></div>':'')+'</section>'
 }
 
 
@@ -270,7 +256,7 @@ function podium(i){
  let win=s.phase==='win'&&s.score[i]===Math.max(...s.score)
  let correct=['board','reveal'].includes(s.phase)&&s.notice.includes(teams[i]+' +')
  let status=hot?'Отвечает':wrong?'Ошибка':win?'Победа':correct?'Верно':(['answer','bet'].includes(s.phase)&&(s.phase==='bet'?s.bets:s.sent).includes(String(i)))?'Принято':''
- return '<div class="podium '+(hot||win?'lit':wrong?'miss':correct?'hit':'')+'" style="--c:'+colors[i]+'"><i>'+badge(i)+'</i><div><b>'+teams[i]+'</b>'+(status?'<small>'+status+'</small>':'')+'</div><strong>'+fmt(s.score[i])+'</strong></div>'
+ return '<div class="podium '+(hot||win?'lit':wrong?'miss':correct?'hit':'')+'" style="--c:'+colors[i]+'"><i>'+badge(i)+'</i><div><b>'+teams[i]+'</b>'+(status?'<small>'+status+'</small>':'')+'</div>'+points(s.score[i])+'</div>'
 }
 function broadcast(p,count){
  const b=p==='board',q=p==='question',r=p==='reveal',regular=b||q||r
@@ -284,7 +270,7 @@ function broadcast(p,count){
  if(q||r){
  let prompt=r?esc(s.solution):s.q>=35&&s.q<40&&!s.demo?'Угадайте трек':esc(cards[s.q][0])
  let pics=s.q<30
- body='<section class="stage '+(pics?(!r&&!prompt?'withPic solo':'withPic'):'')+'">'+(pics?picture(s.q,r):'')+'<section class="words"><h1>'+prompt+'</h1>'+ (r?joke(s.q):'')+(!r&&s.q>=15&&s.q<20?'<small>Название выдумано для игры</small>':'')+'</section></section>'
+ body='<section class="stage '+(pics?(!r&&!prompt?'withPic solo':'withPic'):'')+'">'+(pics?picture(s.q,r):'')+'<section class="words"><h1>'+prompt+'</h1>'+(!r&&s.q>=15&&s.q<20?'<small>Название выдумано для игры</small>':'')+'</section></section>'
  if(!r&&!prompt)body='<section class="stage withPic solo">'+picture(s.q)+'</section>'
  }else body=b?board():'<section class="stage closing">'+finalUI(false)+'</section>'
  main.className='screen broadcast'+(main.dataset.cue===p?'':' enter');main.dataset.cue=p
@@ -297,7 +283,7 @@ function render(){
  main.dataset.phase=p
  if(phone){
  main.className='phone';main.style.setProperty('--c',colors[i])
- main.innerHTML=backdrop+logo+'<div class="phoneTeam">'+badge(i)+teams[i]+'<strong>'+fmt(s.score[i])+'</strong></div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':q?question(true,i):r?'<h2>Вопрос сыгран</h2><p>'+esc(s.notice)+'</p>':finalUI(true,i))+'</section>';tick();return
+ main.innerHTML=backdrop+logo+'<div class="phoneTeam">'+badge(i)+teams[i]+points(s.score[i])+'</div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':q?question(true,i):r?'<h2>Вопрос сыгран</h2><p>'+esc(s.notice)+'</p>':finalUI(true,i))+'</section>';tick();return
  }
  let aud=lan?'#'+s.keys?.[3]:'#screen',count=s.used.filter(x=>Math.floor(x/30)===s.r).length
  if(!h){broadcast(p,count);return}
