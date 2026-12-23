@@ -205,7 +205,7 @@ function peek(answer){
 
 function picture(q,reveal=false){
  const large=reveal&&[0,2,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24,25].includes(q)
- return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=9" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
+ return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=10" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
 }
 function solution(){
  return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a></div>':'')+'</section>'
