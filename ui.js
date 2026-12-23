@@ -120,7 +120,7 @@ function lobby(full,error){
 }
 function roster(v){
  if(!$('#places'))return
- let list=v.names||[];if(#cloud)#cloud.hidden=list.length===3
+ let list=v.names||[];if($('#cloud'))$('#cloud').hidden=list.length===3
  $('#places').textContent=list.length===3?'Регистрация закрыта':'Занято мест · '+list.length+' из 3'
  document.querySelectorAll('[data-seat]').forEach((el,i)=>el.textContent=(i+1)+'   '+(list[i]?list[i]+(v.online[i]?' ●':' · нет связи'):'Свободно'))
 }
