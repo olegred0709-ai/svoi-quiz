@@ -1,5 +1,5 @@
 const bank=`Мемология
-Назовите мем целиком. Что мужчина держит в руке на полном фото?|«Гарольд, скрывающий боль». В руке кружка.
+Как называется этот мем?|Мем запятая
 Какую рыбу он поймал и какой фразой из пяти слов описал улов?|Язь. «Вот она, рыба моей мечты!»
 Как зовут пса и что крикнул хозяин сразу после его падения?|Стив. «Это фиаско, братан!»
 Что потребовал мужчина от оператора? Какой транспорт виден у него за спиной?|«Камеру вырубай!» За спиной — электричка.
@@ -94,12 +94,12 @@ const bank=`Мемология
 Откуда этот звук?|20th Century Fox. Зачёт за 20th Century Studios.
 Откуда этот звук?|Skype. Входящий звонок.
 Откуда этот звук?|ICQ, или «Аська».
-Цитаты великих
-В какой поэме есть строка «У лукоморья дуб зелёный»?|«Руслан и Людмила» А. С. Пушкина.
-Кто из персонажей произносит «Счастливые часов не наблюдают»?|Софья Фамусова, «Горе от ума».
-Кто говорит «Есть многое на свете, друг Горацио…»?|Гамлет.
-Кто написал «Краткость — сестра таланта»?|Антон Павлович Чехов.
-Кто произносит монолог «А судьи кто?» и в какой пьесе?|Александр Чацкий, «Горе от ума».
+На минималках
+Назовите картину.|«Мона Лиза» («Джоконда»). Леонардо да Винчи.
+Назовите картину.|«Крик». Эдвард Мунк.
+Назовите картину.|«Звёздная ночь». Винсент ван Гог.
+Назовите картину.|«Большая волна в Канагаве». Кацусика Хокусай.
+Назовите картину.|«Девушка с жемчужной серёжкой». Ян Вермеер.
 Лудка
 Красное, чёрное или зеро?|
 Красное, чёрное или зеро?|
@@ -181,9 +181,10 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  if(!h&&!['buzz','bet','answer','target','guess'].includes(op))return
  // Once handed off, a secret can only be graded or the whole game reset.
  if(p==='question'&&m===5&&(!h||!['yes','no','reset','rematch'].includes(op)))return
+ if(p==='spinning'&&!['settle','reset','rematch'].includes(op))return
  const name=j=>s.names?.[j]||teams[j]
  const rank=()=>ids.slice().sort((a,b)=>s.score[b]-s.score[a])
- const finish=msg=>{if(s.q!=null&&(s.q<35||s.q>=40&&s.q<45||s.q>=60&&s.q<70)){s.phase='reveal';s.solution=cards[s.q][1];s.notice=msg;s.who=null;return}s.phase='board';s.notice=msg;s.mod=null;s.who=null;s.q=null}
+ const finish=msg=>{if(s.q!=null&&(s.q<35||s.q>=40&&s.q<45||s.q>=60&&s.q<70||s.q>=80&&s.q<85)){s.phase='reveal';s.solution=cards[s.q][1];s.notice=msg;s.who=null;return}s.phase='board';s.notice=msg;s.mod=null;s.who=null;s.q=null}
  if(op==='reset'||op==='resetQuestions'||op==='rematch'){
  const next=fresh(s.special)
  next.rev=s.rev
@@ -269,14 +270,20 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  else if(p==='question'&&op==='buzz'&&roundId===s.rev&&ids.includes(i)&&s.who===null&&!s.block.includes(i)&&now>=s.ready&&m!==5)s.who=i
  else if(p==='question'&&op==='demo'&&s.q>=35&&s.q<40)s.demo=true
  else if(p==='question'&&op==='skip')finish('Вопрос снят')
- else if(p==='question'&&s.who!==null&&((s.q<85&&['yes','no'].includes(op))||(s.q>=85&&op==='spin'&&ids.includes(x)))){
- let a=s.who,ok=op==='yes',mul=1
- if(op==='spin'){let z=pick(9),v=z===8?2:z%2;s.draw=v;ok=x===v;if(v===2)mul=5}
- let delta=ok?s.price*mul:-s.price
+ else if(p==='question'&&s.who!==null&&s.q>=85&&op==='spin'&&ids.includes(x)){
+ Object.assign(s,{phase:'spinning',slot:pick(9),choice:x,spinStart:now})
+ }
+ else if(p==='spinning'&&op==='settle'&&now>=s.spinStart+3950&&roundId===s.rev){
+ const v=s.slot===8?2:s.slot%2
+ s.score[s.who]+=s.choice===v?s.price*(v===2?5:1):-s.price
+ s.draw=v;s.solution=['Красное','Чёрное','Зеро'][v];s.phase='reveal';s.notice='';s.who=null
+ delete s.slot;delete s.choice;delete s.spinStart
+ }
+ else if(p==='question'&&s.who!==null&&s.q<85&&['yes','no'].includes(op)){
+ let a=s.who,ok=op==='yes',delta=ok?s.price:-s.price
  s.score[a]+=delta;s.block.push(a);s.who=null
  let msg=(s.names?.[a]||teams[a])+' '+(delta>0?'+':'')+delta
- if(op==='spin'){s.phase='reveal';s.solution=['Красное','Чёрное','Зеро'][s.draw];s.notice='';s.who=null}
- else if(cakeRound(s.q)||m===5||ok||s.block.length===3)finish(msg)
+ if(cakeRound(s.q)||m===5||ok||s.block.length===3)finish(msg)
  else s.notice=msg+' · Перехват!'
  }
  else if(p==='cut'&&op==='cut'&&s.themes.includes(x)){s.themes.splice(s.themes.indexOf(x),1);s.turn++;if(s.themes.length===1)s.phase='bet'}
@@ -291,7 +298,7 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  s.rev++;return true
 }
 function view(s,role){
- let {members,special,wagers,answers,marks,...v}=s
+ let {members,special,choice,wagers,answers,marks,...v}=s
  if(s.task){
  const {guesses,order,...task}=s.task
  v.task=task

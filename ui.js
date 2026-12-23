@@ -2,6 +2,7 @@ const $=q=>document.querySelector(q),main=$('main'),dlg=$('dialog'),key=location
 let role=key==='screen'?'screen':'host',h,s,offset=0,stamp='',audio,muted=false,ip,bc,localState,seq=0,applied=0
 const colors=['#8cdbed','#ff846b','#cfdf65'],now=()=>Date.now()+offset
 const icons={
+mosaic:'M3 3H11V11H3ZM15 3H21V9H15ZM3 15H9V21H3ZM13 13H21V21H13Z',
 cake:'M3 19V11Q3 9 5 9H19Q21 9 21 11V19M1 20H23M3 13Q6 17 9 13Q12 17 15 13Q18 17 21 13M12 9V6M12 2Q9 5 12 6Q15 5 12 2Z',
 star:'M12 1V23M1 12H23M4 4L20 20M4 20L20 4M8 3L12 7L16 3M8 21L12 17L16 21M3 8L7 12L3 16M21 8L17 12L21 16',
 bolt:'M14 2L4 14H11L10 22L20 9H13Z',leaf:'M3 21L15 9M6 18C-2 4 14 6 21 2C21 17 15 22 6 18Z',
@@ -86,7 +87,7 @@ function tone(freq,d=.16,t=0,type='sine'){
 }
 const isBrain=q=>q>=30&&q<35
 const cakeCard=q=>q>=65&&q<70
-const illustrated=q=>q!=null&&(q<35||q>=40&&q<45||q>=60&&q<70)
+const illustrated=q=>q!=null&&(q<35||q>=40&&q<45||q>=60&&q<70||q>=80&&q<85)
 const stored=q=>isBrain(q)?JSON.parse(localStorage.getItem('svoi-photo-'+q)||'null'):null
 const responseFor=q=>stored(q)?.name||cards[q][1]
 function photos(){
@@ -197,6 +198,10 @@ function update(v){
  if(stamp===next)return
  if(s&&s.rev!==v.rev&&h){
  if(v.phase==='modifier'&&(s.phase!==v.phase||s.q!==v.q))[392,494,587,784].forEach((n,j)=>tone(n,.32,j*.105))
+ else if(v.phase==='spinning'){
+ for(let j=0;j<22;j++)tone(630+(j%3)*80,.045,.055*j+.00023*j*j*j,'triangle')
+ }
+ else if(v.phase==='reveal'&&v.q>=85){tone(587,.23);tone(880,.38,.12)}
  else if(v.phase==='win')[523,659,784,1047].forEach((n,j)=>tone(n,.7,j*.19))
  else if(v.who!=null)tone(850,.4)
  else if(v.notice?.includes('+')){tone(660);tone(990,.32,.11)}
@@ -224,6 +229,9 @@ async function request(cmd){
 const send=(op,x,t)=>request({op,x,t,roundId:s.rev})
 function tick(){
  if(!s)return
+ if(s.phase==='spinning'&&h&&now()>=s.spinStart+3950&&Date.now()>=settleAttempt){
+ settleAttempt=Date.now()+700;send('settle');return
+ }
  let ms=s.end?s.end-now():s.left,sec=Math.max(0,Math.ceil(ms/1000))
  if($('#time'))$('#time').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
  if($('#delay')){let n=Math.ceil((s.ready-now())/1000);if(n<=0)render();else $('#delay').textContent='Старт через '+n}
@@ -236,7 +244,7 @@ function board(){
  let a='<div class="board">'
  for(let j=0;j<6;j++){
  let n=s.r*6+j
- a+='<div class="cat">'+icon(['smile','head','film','gift','eye','pen','smile','sound','eye','film','pen','gift','pen','cake','head','sound','film','cup'][n])+'<span>'+cats[n]+'</span></div>'
+ a+='<div class="cat">'+icon(['smile','head','film','gift','eye','pen','smile','sound','eye','film','pen','gift','pen','cake','head','sound','mosaic','cup'][n])+'<span>'+cats[n]+'</span></div>'
  for(let k=0;k<5;k++){let q=n*5+k,u=s.used.includes(q),b=u?'·':(s.r+1)*(k+1)*100
  a+=h?btn('open:'+q,b,'tile'+(u?' used':''),u):'<div class="tile '+(u?'used':'')+'" style="justify-content:center">'+b+'</div>'}
  }
@@ -251,9 +259,9 @@ function guide(tab=s.r){
 }
 function resetMenu(){
  if(!h)return
- const locked=s.phase==='question'&&s.mod===5
+ const locked=s.phase==='spinning'||s.phase==='question'&&s.mod===5
  dlg.innerHTML='<div class="row"><h2>Сброс</h2>'+btn('close','Отмена')+'</div><div class="resetChoices">'+
- btn('resetQuestions','<b>Сбросить вопросы</b><small>'+(locked?'Сначала оцените ответ на секрет.':'Открыть все 90 ячеек и обновить таймер. Раунд, очки и команды сохранятся.')+'</small>','primary',locked)+
+ btn('resetQuestions','<b>Сбросить вопросы</b><small>'+(locked?(s.phase==='spinning'?'Дождитесь остановки рулетки.':'Сначала оцените ответ на секрет.'):'Открыть все 90 ячеек и обновить таймер. Раунд, очки и команды сохранятся.')+'</small>','primary',locked)+
  btn('rematch','<b>Новая игра с теми же командами</b><small>Первый раунд, все вопросы и нулевой счёт. Телефоны останутся подключены.</small>')+
  btn('reset','<b>Полный сброс</b><small>Начать заново, обнулить очки и освободить места для других команд.</small>','bad')+'</div>'
  if(!dlg.open)dlg.showModal()
@@ -273,14 +281,26 @@ function picture(q,reveal=false){
  return '<figure class="frame f'+q+'"><div class="hiddenDetail"><img alt="Фото с закрытой деталью" draggable="false" src="photo/q'+q+'r.webp?v=25"><i style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">?</i></div></figure>'
  }
  if(isBrain(q))return '<figure class="frame brain"><img alt="" src="'+(stored(q)?.src||'photo/q'+q+'.webp')+'"></figure>'
- const large=reveal&&[0,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,40,41,42,43,44,65,66,67,68,69].includes(q)
+ const large=reveal&&[0,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,40,41,42,43,44,65,66,67,68,69,80,81,82,83,84].includes(q)
  return '<figure class="frame f'+q+'"><img alt="'+(reveal?(q>=10&&q<=14?'Афиша фильма':'Разгадка'):'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=25" draggable="false">'+'</figure>'
 }
+let settleAttempt=0
+function spinningWheel(){
+ const elapsed=Math.max(0,now()-s.spinStart)
+ const wedges=Array.from({length:9},(_,i)=>{
+ const fill=i===8?'#14815c':i%2?'#151d25':'#db3c35'
+ return '<g transform="rotate('+40*i+' 200 200)"><path d="M200 200L142.2 41.2A169 169 0 0 1 257.8 41.2Z" fill="'+fill+'" stroke="#f8d491" stroke-width="2"/><path d="M200 50V63" stroke="#ffe0a2" stroke-width="3"/><text x="200" y="106" text-anchor="middle" fill="#fff2cb" font-size="32" font-weight="800">'+(i===8?'0':'◆')+'</text></g>'
+ }).join('')
+ return '<div class="wheel" role="img" aria-label="Рулетка крутится" style="--spin-end:'+(2160-40*s.slot)+'deg;--lag:-'+Math.floor(elapsed)+'ms"><svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="metal" x2=".4" y2="1"><stop stop-color="#fff5c3"/><stop offset=".36" stop-color="#da9442"/><stop offset=".7" stop-color="#ffe4a3"/><stop offset="1" stop-color="#9d561b"/></linearGradient><radialGradient id="pear"><stop stop-color="#fffbe0"/><stop offset="1" stop-color="#c88a38"/></radialGradient></defs><circle cx="200" cy="200" r="189" fill="#5b201e" stroke="url(#metal)" stroke-width="12"/><g class="rotor">'+wedges+'<circle cx="200" cy="200" r="82" fill="#0c382f" stroke="url(#metal)" stroke-width="10"/><path d="M200 142L214 186L258 200L214 214L200 258L186 214L142 200L186 186Z" fill="url(#metal)"/><circle cx="200" cy="200" r="24" fill="url(#pear)" stroke="#885320" stroke-width="4"/></g><g class="marble"><circle cx="200" cy="65" r="12" fill="#140b0444"/><circle cx="200" cy="61" r="11" fill="#fff5d5" stroke="#b37f3e" stroke-width="2"/></g><path d="M176 5H224L200 42Z" fill="url(#metal)" stroke="#754320" stroke-width="3"/></svg></div>'
+}
+
+
 function drawResult(){
+ if(s.phase==='spinning')return spinningWheel()
  return '<div class="drawResult draw'+s.draw+'"><i aria-hidden="true"></i><h1>'+esc(s.solution)+'</h1></div>'
 }
 function solution(){
- if(s.q>=85)return drawResult()+btn('back','К табло →','primary')
+ if(s.q>=85)return drawResult()+(s.phase==='spinning'?'':btn('back','К табло →','primary'))
  return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(isBrain(s.q)?responseFor(s.q):s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+(isBrain(s.q)?'':'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a>')+'</div>':'')+'</section>'
 }
 
@@ -368,7 +388,7 @@ function podium(i){
  return '<div class="podium '+(hot||win?'lit':wrong?'miss':correct?'hit':'')+'" style="--c:'+colors[i]+'"><i>'+badge(i)+'</i><div><b>'+teams[i]+'</b>'+(status?'<small>'+status+'</small>':'')+'</div>'+points(s.score[i])+'</div>'
 }
 function broadcast(p,count){
- const b=p==='board',q=p==='question',r=p==='reveal',e=p==='modifier',regular=b||q||r||e
+ const b=p==='board',q=p==='question',r=p==='reveal'||p==='spinning',e=p==='modifier',regular=b||q||r||e
  let info=regular?tm():p==='answer'?tm():''
  if(b)info+='<div class="played">'+count+' из 30</div>'
  if(q||r)info+='<div class="category">'+esc(cats[Math.floor(s.q/5)])+'</div>'
@@ -391,7 +411,7 @@ function broadcast(p,count){
 }
 
 function render(){
- let p=s.phase,b=p==='board',q=p==='question',i=Number(role),phone=ids.includes(i),r=p==='reveal',e=p==='modifier',regular=b||q||r||e
+ let p=s.phase,b=p==='board',q=p==='question',i=Number(role),phone=ids.includes(i),r=p==='reveal'||p==='spinning',e=p==='modifier',regular=b||q||r||e
  main.dataset.phase=p
  if(phone){
  main.className='phone';main.style.setProperty('--c',colors[i])
@@ -400,7 +420,7 @@ function render(){
  let aud=lan?'#'+s.keys?.[3]:'#screen',count=s.used.filter(x=>Math.floor(x/30)===s.r).length
  if(!h){broadcast(p,count);return}
  main.className=(h?'host':'screen')+((q||r)&&illustrated(s.q)?' visual':'')
- main.innerHTML=backdrop+'<header><div class="round">'+btn('rounds','<b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>','switch',q&&s.mod===5,q&&s.mod===5?'Сначала оцените ответ':'Пропустить раунд или перейти к другому')+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
+ main.innerHTML=backdrop+'<header><div class="round">'+btn('rounds','<b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>','switch',p==='spinning'||q&&s.mod===5,q&&s.mod===5?'Сначала оцените ответ':'Пропустить раунд или перейти к другому')+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
  (h?'<nav>'+btn('sound',muted?'×':icon('sound'),'',false,'Звук')+'<a href="'+aud+'" target="_blank" rel="noopener" title="Экран для зрителей">'+icon('screen')+'<span>Экран</span></a>'+btn('join',icon('qr')+' Команды')+btn('resetMenu',icon('reset')+' Сброс','',false,'Сбросить вопросы или начать новую игру')+'</nav>':'<div class="edition">Новогодний выпуск</div>')+'</header>'+
  (b?board():'<section class="panel">'+(e?eventCard():q?question(false):r?solution():finalUI(false))+'</section>')+
  '<div class="scores">'+ids.map(score).join('')+'</div>'+

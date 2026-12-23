@@ -427,3 +427,17 @@ main .event20 h1{font-size:min(5.1vw,7.7vh);overflow-wrap:anywhere}
 main .drawResult h1{font-size:min(9vw,13vh);line-height:1.15;color:#fff4d7;margin:0}
 .phone .drawResult h1{font-size:11vw}
 .actions button[data-a="spin:1"]{background:#101316;color:white;border:1px solid #f7cf77}
+
+.wheel{width:min(52vh,46vw);aspect-ratio:1;filter:drop-shadow(0 1.5vh 1vh #00171188)}
+.wheel svg{width:100%;height:100%;display:block}
+.wheel .rotor,.wheel .marble{transform-origin:200px 200px;animation:turnDisk 3550ms cubic-bezier(.15,.55,.18,1) var(--lag) both}
+.wheel .marble{animation-name:rollBall;animation-duration:3650ms;animation-timing-function:cubic-bezier(.18,.58,.23,1)}
+@keyframes turnDisk{from{transform:rotate(0)}to{transform:rotate(var(--spin-end))}}
+@keyframes rollBall{0%{transform:rotate(1290deg) translateY(-13px)}85%{transform:rotate(2deg) translateY(2px)}100%{transform:rotate(0) translateY(0)}}
+.phone .wheel{width:min(79vw,48vh)}
+@media(prefers-reduced-motion:reduce){.wheel .rotor{animation-name:shortTurn}.wheel .marble{animation:none}}
+@keyframes shortTurn{from{transform:rotate(calc(var(--spin-end) - 25deg))}to{transform:rotate(var(--spin-end))}}
+
+
+[data-phase=question] .frame:is(.f80,.f81,.f82,.f83,.f84) img{image-rendering:pixelated;width:100%;height:55vh;object-fit:contain;background:none;box-shadow:none;border:0}
+@media(max-aspect-ratio:6/5){[data-phase=question] .frame:is(.f80,.f81,.f82,.f83,.f84) img{height:27vh}}
