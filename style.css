@@ -363,3 +363,13 @@ footer button{padding:.4em}
 [data-phase=reveal] .frame.f7 img.inset{position:absolute;right:4%;top:18%;width:51%!important;max-height:64%;border:3px solid white;transform:rotate(5deg);box-shadow:0 6px 12px #0005}
 @media(max-width:680px){[data-phase=reveal] .frame.f7{width:min(70vw,43vh)}}
 @media(min-width:681px){[data-phase=reveal] .frame.f6 img:first-child{width:100%!important;height:auto}}
+
+.stage.readsign{flex-direction:column;gap:2vh;padding:1.6vh 1vw}
+.stage.readsign .frame{width:98%;min-height:0}
+.stage.readsign .frame img{width:100%;height:52vh;max-height:52vh;object-fit:contain;background:none;box-shadow:none;border:0}
+.stage.readsign h1{font-size:min(2vw,3.8vh)}
+.frame:is(.f25,.f26,.f27,.f28,.f29) img{width:100%;object-fit:contain;background:none;box-shadow:none;border:0}
+[data-phase=question] .frame.f4 img{clip-path:inset(0 0 42% 0);transform:translateY(20%)}
+[data-phase=question] .frame.f1 img{clip-path:inset(0 38% 0 0);transform:translateX(19%)}
+[data-phase=question] .frame:is(.f1,.f4){overflow:hidden}
+@media(max-aspect-ratio:6/5){.stage.readsign .frame img{height:36vh;max-height:36vh}.stage.readsign h1{font-size:4vw}}

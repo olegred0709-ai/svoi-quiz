@@ -204,8 +204,8 @@ function peek(answer){
 }
 
 function picture(q,reveal=false){
- const large=reveal&&[0,2,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24,25].includes(q)
- return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=10" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
+ const large=reveal&&[0,2,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24].includes(q)
+ return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=11" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
 }
 function solution(){
  return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a></div>':'')+'</section>'
@@ -271,6 +271,7 @@ function broadcast(p,count){
  let prompt=r?esc(s.solution):s.q>=35&&s.q<40&&!s.demo?'Угадайте трек':esc(cards[s.q][0])
  let pics=s.q<30
  body='<section class="stage '+(pics?(!r&&!prompt?'withPic solo':'withPic'):'')+'">'+(pics?picture(s.q,r):'')+'<section class="words"><h1>'+prompt+'</h1>'+(!r&&s.q>=15&&s.q<20?'<small>Название выдумано для игры</small>':'')+'</section></section>'
+ if(!r&&s.q>=25&&s.q<30)body='<section class="stage readsign">'+picture(s.q)+'<section class="words"><h1>'+prompt+'</h1></section></section>'
  if(!r&&!prompt)body='<section class="stage withPic solo">'+picture(s.q)+'</section>'
  }else body=b?board():'<section class="stage closing">'+finalUI(false)+'</section>'
  main.className='screen broadcast'+(main.dataset.cue===p?'':' enter');main.dataset.cue=p
