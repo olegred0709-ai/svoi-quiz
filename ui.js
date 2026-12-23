@@ -257,7 +257,7 @@ function peek(answer){
 function picture(q,reveal=false){
  if(isBrain(q))return '<figure class="frame brain"><img alt="" src="'+(stored(q)?.src||'photo/q'+q+'.webp')+'"></figure>'
  const large=reveal&&[0,2,3,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24,40,41,42,43,44].includes(q)
- return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=16" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
+ return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=17" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
 }
 function solution(){
  return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(isBrain(s.q)?responseFor(s.q):s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+(isBrain(s.q)?'':'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a>')+'</div>':'')+'</section>'
