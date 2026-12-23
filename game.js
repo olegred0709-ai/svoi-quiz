@@ -182,6 +182,8 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  let h=role==='host',i=h?t:Number(role),p=s.phase,m=s.mod
  if(!h&&!ids.includes(i))return
  if(!h&&!['buzz','bet','answer','target','guess'].includes(op))return
+ // Once handed off, a secret can only be graded or the whole game reset.
+ if(p==='question'&&m===5&&(!h||!['yes','no','reset'].includes(op)))return
  const name=j=>s.names?.[j]||teams[j]
  const rank=()=>ids.slice().sort((a,b)=>s.score[b]-s.score[a])
  const finish=msg=>{if(s.q!=null&&(s.q<35||s.q>=40&&s.q<45||s.q>=60&&s.q<70)){s.phase='reveal';s.solution=cards[s.q][1];s.notice=msg;s.who=null;return}s.phase='board';s.notice=msg;s.mod=null;s.who=null;s.q=null}
@@ -228,7 +230,7 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  s.task.result='«'+name(a)+'» и «'+name(x)+'» обменялись очками.'
  s.task.done=true
  }else{
- s.phase='question';s.who=x
+ s.phase='question';s.who=x;s.task=null
  if(s.double){s.price*=2;s.double=false}
  }
  }
@@ -257,7 +259,7 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
  }
 
 
- else if(p==='question'&&op==='buzz'&&roundId===s.rev&&ids.includes(i)&&s.who===null&&!s.block.includes(i)&&now>=s.ready&&(h||m!==5))s.who=i
+ else if(p==='question'&&op==='buzz'&&roundId===s.rev&&ids.includes(i)&&s.who===null&&!s.block.includes(i)&&now>=s.ready&&m!==5)s.who=i
  else if(p==='question'&&op==='demo'&&s.q>=35&&s.q<40)s.demo=true
  else if(p==='question'&&op==='skip')finish('Вопрос снят')
  else if(p==='question'&&s.who!==null&&((s.q<85&&['yes','no'].includes(op))||(s.q>=85&&op==='spin'&&ids.includes(x)))){

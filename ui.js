@@ -206,7 +206,7 @@ function update(v){
  const typing=document.activeElement?.id==='estimate',typed=$('#estimate')?.value
  const keepEntry=joinInfo&&$('#entry')&&s?.phase===v.phase&&
   !(v.phase==='bet'?v.bets:v.sent).includes(role)
- stamp=next;s=v;h=role==='host';if(!keepEntry)render();if(typed&&$('#estimate'))$('#estimate').value=typed;if(typing)document.querySelector('#estimate')?.focus()
+ stamp=next;s=v;h=role==='host';if(v.phase==='question'&&v.mod===5&&dlg.querySelector('[data-a^="jump:"]'))dlg.close();if(!keepEntry)render();if(typed&&$('#estimate'))$('#estimate').value=typed;if(typing)document.querySelector('#estimate')?.focus()
 }
 async function request(cmd){
  if(!lan){
@@ -302,7 +302,7 @@ function eventCard(){
  if(h)controls=btn('wrongPoint','Засчитать +100','good')+btn('passQuick','Дальше без очков')+btn('endQuick','Стоп','bad')
  }else{
  line='«'+esc(teams[owner])+'», '+(n===1?'с кем меняетесь очками?':'кому передаёте вопрос?')
- sub=n===1?'Команды обменяются всем счётом.':'Одна попытка без перехвата'+(s.double?' · Цена ×2':'')
+ sub=n===1?'Команды обменяются всем счётом.':'Одна попытка. Без возврата и перехвата.'+(s.double?' · Цена ×2':'')
  if(h||Number(role)===owner)controls=choose('target')
  }
  if(h)controls+=t.done?btn('back','К табло →','primary'):btn('cancelTask','Снять','removeTask')
@@ -314,14 +314,16 @@ function question(phone,i){
  let title='<div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div>'
  if(s.mod!=null)title+='<div class="gold">✦ '+mods[s.mod]+(s.mod===5&&s.price>(s.q%5+1)*(s.r+1)*100?' · ×2':'')+'</div>'
  if(wait)title+='<span id="delay"></span>'
+ if(phone&&s.mod===5)return title+'<h2>'+(a===i?'Отвечаете только вы':'Отвечает «'+esc(teams[a])+'»')+'</h2><p>Одна попытка. Без передачи и перехвата.</p>'
  if(phone)return title+btn('buzz',busy?(a===i?'Отвечай':teams[a]):lock?'Пас':s.mod===5?'Выбор':wait?'…':'ЖМИ',busy&&a!==i?'buzz taken':'buzz',busy||lock||wait||s.mod===5)
  let photo=illustrated(s.q),body=(photo?picture(s.q)+'<section class="copy">':'')+title+'<h1>'+cards[s.q][0]+'</h1>'
  if(s.q>=15&&s.q<=19)body+='<small>Название выдумано для игры</small>'
  if(h&&(s.q>=35&&s.q<40||s.q>=75&&s.q<80))body+=soundPanel(s.q)
  else if(h&&s.q<85)body+=peek(responseFor(s.q))
- if(busy)body+='<div style="color:'+colors[a]+'">Отвечает команда «'+teams[a]+'»</div>'
+ if(s.mod===5)body+='<div style="color:'+colors[a]+'">Только «'+esc(teams[a])+'» · одна попытка</div>'
+ else if(busy)body+='<div style="color:'+colors[a]+'">Отвечает команда «'+teams[a]+'»</div>'
  else body+='<div>'+(s.notice|| (s.mod===5?'Кто отвечает?':'Ждём нажатия'))+'</div>'
- if(h)body+='<div class="actions">'+(!busy?ids.map(t=>btn('buzz:'+t,(t+1)+' · '+teams[t],'',wait||s.block.includes(t))).join(''):cakeCard(s.q)?btn('cake:1','Торт','cakevote')+btn('cake:0','Не торт','cakevote'):s.q>=85?['Красное','Чёрное','Зеро'].map((v,j)=>btn('spin:'+j,v,['bad','','good'][j])).join(''):btn('yes','Верно','good')+btn('no','Неверно','bad'))+btn('skip',illustrated(s.q)?'Раскрыть':'Пропустить')+'</div>'
+ if(h)body+='<div class="actions">'+(!busy?ids.map(t=>btn('buzz:'+t,(t+1)+' · '+teams[t],'',wait||s.block.includes(t))).join(''):cakeCard(s.q)?btn('cake:1','Торт','cakevote')+btn('cake:0','Не торт','cakevote'):s.q>=85?['Красное','Чёрное','Зеро'].map((v,j)=>btn('spin:'+j,v,['bad','','good'][j])).join(''):btn('yes','Верно','good')+btn('no','Неверно','bad'))+(s.mod===5?'':btn('skip',illustrated(s.q)?'Раскрыть':'Пропустить'))+'</div>'
  return body+(photo?'</section>':'')
 }
 function finalUI(phone,i){
@@ -357,7 +359,8 @@ function broadcast(p,count){
  let info=regular?tm():p==='answer'?tm():''
  if(b)info+='<div class="played">'+count+' из 30</div>'
  if(q||r)info+='<div class="category">'+esc(cats[Math.floor(s.q/5)])+'</div>'
- if(q&&s.mod!=null)info+='<div class="event"><b>Модификатор</b>'+mods[s.mod]+(s.mod===5&&s.price>(s.q%5+1)*(s.r+1)*100?' · ×2':'')+'</div>'
+ if(q&&s.mod===5)info+='<div class="event"><b>Секрет'+(s.price>(s.q%5+1)*(s.r+1)*100?' · ×2':'')+'</b>Одна попытка. Без передачи и перехвата.</div>'
+ else if(q&&s.mod!=null)info+='<div class="event"><b>Модификатор</b>'+mods[s.mod]+(s.mod===5&&s.price>(s.q%5+1)*(s.r+1)*100?' · ×2':'')+'</div>'
  let title=b?ornament(s.r+1,'Раунд'):regular?'<div class="value"><span>'+(r?'Ответ':'Раунд '+(s.r+1))+'</span><b>'+fmt(s.price)+'</b></div>':ornament('★','Финал')
  let status=q?(s.ready>now()?'<span id="delay"></span>':s.who!=null?'Отвечает «'+teams[s.who]+'»':s.notice|| (s.mod===5?'Выбор ведущего':'Ждём нажатия')):regular?esc(b&&upNext()||s.notice):''
  let body=''
@@ -383,7 +386,7 @@ function render(){
  let aud=lan?'#'+s.keys?.[3]:'#screen',count=s.used.filter(x=>Math.floor(x/30)===s.r).length
  if(!h){broadcast(p,count);return}
  main.className=(h?'host':'screen')+((q||r)&&illustrated(s.q)?' visual':'')
- main.innerHTML=backdrop+'<header><div class="round">'+btn('rounds','<b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>','switch',false,'Пропустить раунд или перейти к другому')+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
+ main.innerHTML=backdrop+'<header><div class="round">'+btn('rounds','<b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>','switch',q&&s.mod===5,q&&s.mod===5?'Сначала оцените ответ':'Пропустить раунд или перейти к другому')+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
  (h?'<nav>'+btn('sound',muted?'×':icon('sound'),'',false,'Звук')+'<a href="'+aud+'" target="_blank" rel="noopener" title="Экран для зрителей">'+icon('screen')+'<span>Экран</span></a>'+btn('join',icon('qr')+' Команды')+btn('reset',icon('reset'),'',false,'Начать заново')+'</nav>':'<div class="edition">Новогодний выпуск</div>')+'</header>'+
  (b?board():'<section class="panel">'+(e?eventCard():q?question(false):r?solution():finalUI(false))+'</section>')+
  '<div class="scores">'+ids.map(score).join('')+'</div>'+
