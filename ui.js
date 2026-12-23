@@ -1,6 +1,6 @@
 const $=q=>document.querySelector(q),main=$('main'),dlg=$('dialog'),key=location.hash.slice(1)||'host'
 let role=key==='screen'?'screen':'host',h,s,offset=0,stamp='',audio,muted=false,ip,bc,localState,seq=0,applied=0
-const colors=['#7cd6fc','#ff745c','#c6eb59'],now=()=>Date.now()+offset
+const colors=['#8cdbed','#ff846b','#cfdf65'],now=()=>Date.now()+offset
 const icons={
 star:'M12 1V23M1 12H23M4 4L20 20M4 20L20 4M8 3L12 7L16 3M8 21L12 17L16 21M3 8L7 12L3 16M21 8L17 12L21 16',
 bolt:'M14 2L4 14H11L10 22L20 9H13Z',leaf:'M3 21L15 9M6 18C-2 4 14 6 21 2C21 17 15 22 6 18Z',
@@ -16,8 +16,8 @@ qr:'M3 3H9V9H3ZM15 3H21V9H15ZM3 15H9V21H3ZM15 15V18H18V21H21M21 15H20M15 21H14',
 clock:'M21 13a9 9 0 1 1-18 0a9 9 0 1 1 18 0M10 1h4M12 8v5l3 2',
 reset:'M4 11a8 8 0 1 1 1 6M4 4v7h7',cup:'M6 3H18V10Q12 23 6 10ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 17V21M8 21H16'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
-const forest='<g fill="#7fa7ec"><path d="M1 71l18-21h-9l15-18h-7L32 10l10 22h-6l12 18h-9l14 21zM57 71l12-16h-5l11-14-2 12h5l-4 9h6l-3 9z"/><path fill="#fff5da" d="M23 23l9-13 6 13-7-4zM10 50l12-14-4 10zM1 71l16-18-6 13 13-3-7 8zM53 7l2 9 9 2-9 2-2 9-2-9-9-2 9-2zM5 22h3v3H5zM57 43h3v3h-3zM72 4h3v3h-3zM2 45h2v2H2z"/></g>'
-const logo='<div class="logo"><svg role="img" aria-label="СВОИ" viewBox="0 0 492 86">'+forest+'<g transform="translate(492) scale(-1 1)">'+forest+'</g><g transform="translate(92 6) skewX(-7)" fill="currentColor" fill-rule="evenodd"><path d="M77 31H49C46 16 28 20 28 38S46 59 49 45H77C74 85 0 90 0 38S74-10 77 31Z"/><path d="M80 2H123Q151 2 151 21Q151 32 139 36Q154 39 154 54Q154 74 127 74H80ZM106 18V30H118Q129 24 118 18ZM106 45V58H120Q132 51 120 45Z"/><ellipse cx="195" cy="38" rx="40" ry="38"/><path fill="#ff452b" d="M195 5L200 26L220 15L208 33L230 38L208 43L220 61L200 50L195 71L190 50L170 61L182 43L160 38L182 33L170 15L190 26Z"/><path d="M237 2H264V37L288 2H313V74H286V39L262 74H237Z"/></g></svg></div>'
+const forest='<g fill="#67bd87"><path d="M1 71l18-21h-9l15-18h-7L32 10l10 22h-6l12 18h-9l14 21zM57 71l12-16h-5l11-14-2 12h5l-4 9h6l-3 9z"/><path fill="#fff5da" d="M23 23l9-13 6 13-7-4zM10 50l12-14-4 10zM1 71l16-18-6 13 13-3-7 8zM53 7l2 9 9 2-9 2-2 9-2-9-9-2 9-2zM5 22h3v3H5zM57 43h3v3h-3zM72 4h3v3h-3zM2 45h2v2H2z"/></g>'
+const logo='<div class="logo"><svg role="img" aria-label="СВОИ" viewBox="0 0 492 86">'+forest+'<g transform="translate(492) scale(-1 1)">'+forest+'</g><g transform="translate(92 6) skewX(-7)" fill="currentColor" fill-rule="evenodd"><path d="M77 31H49C46 16 28 20 28 38S46 59 49 45H77C74 85 0 90 0 38S74-10 77 31Z"/><path d="M80 2H123Q151 2 151 21Q151 32 139 36Q154 39 154 54Q154 74 127 74H80ZM106 18V30H118Q129 24 118 18ZM106 45V58H120Q132 51 120 45Z"/><ellipse cx="195" cy="38" rx="40" ry="38"/><path fill="#e73626" d="M195 5L200 26L220 15L208 33L230 38L208 43L220 61L200 50L195 71L190 50L170 61L182 43L160 38L182 33L170 15L190 26Z"/><path d="M237 2H264V37L288 2H313V74H286V39L262 74H237Z"/></g></svg></div>'
 const badges=[
  '<path d="M32 0L38 21L52 12L43 26L64 32L43 38L52 52L38 43L32 64L26 43L12 52L21 38L0 32L21 26L12 12L26 21Z"/>',
  '<path d="M34 1L4 37H25L17 63L60 23H38L51 1Z"/>',
@@ -113,13 +113,34 @@ function board(){
  }
  return a+'</div>'
 }
+const choices={
+ 3:'Сто   /   Тысяча   /   Миллион',
+ 4:'Опера   /   Рэп   /   Кантри',
+ 10:'Один дома   /   Эльф   /   Гринч',
+ 11:'Дневник памяти   /   Ла-Ла Ленд   /   Титаник',
+ 12:'Джуманджи   /   Парк юрского периода   /   Аватар',
+ 13:'Послезавтра   /   2012   /   Геошторм',
+ 14:'Двойной форсаж   /   Форсаж 5   /   Токийский дрифт',
+ 29:'Медь   /   Золото   /   Железо'
+}
+function picture(q,reveal=false){
+ const large=reveal&&[0,2,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24,25].includes(q)
+ return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp" draggable="false"></figure>'
+}
+function solution(){
+ return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(s.solution)+'</h1><p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a></div>':'')+'</section>'
+}
+
+
 function question(phone,i){
  let a=s.who,wait=s.ready>now(),busy=a!==null,lock=s.block.includes(i)
  let title='<div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div>'
  if(s.mod!=null)title+='<div class="gold">✦ '+mods[s.mod]+'</div>'
  if(wait)title+='<span id="delay"></span>'
  if(phone)return title+btn('buzz',busy?(a===i?'Отвечай':teams[a]):lock?'Пас':s.mod===5?'Выбор':wait?'…':'ЖМИ','buzz',busy||lock||wait||s.mod===5)
- let body=title+'<h1>'+cards[s.q][0]+'</h1>'
+ let photo=s.q<30,body=(photo?picture(s.q)+'<section class="copy">':'')+title+'<h1>'+cards[s.q][0]+'</h1>'
+ if(choices[s.q])body+='<p class="choices">'+choices[s.q]+'</p>'
+ if(s.q>=15&&s.q<=19)body+='<small>Название выдумано для игры</small>'
  if(s.q>=75&&s.q<80&&h)body+=btn('play',icon('sound')+' Воспроизвести')
  if(s.q>=35&&s.q<40&&!s.demo){
  body=title+'<h1>Угадайте трек</h1>'
@@ -127,8 +148,8 @@ function question(phone,i){
  }else if(h&&s.q<85)body+='<div class="answer">Ответ · '+cards[s.q][1]+'</div>'
  if(busy)body+='<div style="color:'+colors[a]+'">Отвечает команда «'+teams[a]+'»</div>'
  else body+='<div>'+(s.notice|| (s.mod===5?'Кто отвечает?':'Ждём нажатия'))+'</div>'
- if(h)body+='<div class="actions">'+(!busy?ids.map(t=>btn('buzz:'+t,(t+1)+' · '+teams[t],'',wait||s.block.includes(t))).join(''):s.q>=85?['Красное','Чёрное','Зеро'].map((v,j)=>btn('spin:'+j,v,['bad','','good'][j])).join(''):btn('yes','Верно','good')+btn('no','Неверно','bad'))+btn('skip','Пропустить')+'</div>'
- return body
+ if(h)body+='<div class="actions">'+(!busy?ids.map(t=>btn('buzz:'+t,(t+1)+' · '+teams[t],'',wait||s.block.includes(t))).join(''):s.q>=85?['Красное','Чёрное','Зеро'].map((v,j)=>btn('spin:'+j,v,['bad','','good'][j])).join(''):btn('yes','Верно','good')+btn('no','Неверно','bad'))+btn('skip',s.q<30?'Раскрыть':'Пропустить')+'</div>'
+ return body+(photo?'</section>':'')
 }
 function finalUI(phone,i){
  let p=s.phase,f=finals[s.themes[0]],a='<div class="gold">'+esc(f[0])+'</div>'
@@ -147,19 +168,19 @@ function finalUI(phone,i){
  return a
 }
 function render(){
- let p=s.phase,b=p==='board',q=p==='question',i=Number(role),phone=ids.includes(i),regular=b||q
+ let p=s.phase,b=p==='board',q=p==='question',i=Number(role),phone=ids.includes(i),r=p==='reveal',regular=b||q||r
  main.dataset.phase=p
  if(phone){
  main.className='phone';main.style.setProperty('--c',colors[i])
- main.innerHTML=logo+'<div class="phoneTeam">'+badge(i)+teams[i]+'<strong>'+fmt(s.score[i])+'</strong></div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':q?question(true,i):finalUI(true,i))+'</section>';tick();return
+ main.innerHTML=logo+'<div class="phoneTeam">'+badge(i)+teams[i]+'<strong>'+fmt(s.score[i])+'</strong></div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':q?question(true,i):r?'<h2>Вопрос сыгран</h2><p>'+esc(s.notice)+'</p>':finalUI(true,i))+'</section>';tick();return
  }
  let aud=lan?'#'+s.keys?.[3]:'#screen',count=s.used.filter(x=>Math.floor(x/30)===s.r).length
- main.className=h?'host':'screen'
+ main.className=(h?'host':'screen')+((q||r)&&s.q<30?' visual':'')
  main.innerHTML='<header><div class="round"><b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>'+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
  (h?'<nav>'+btn('sound',muted?'×':icon('sound'),'',false,'Звук')+'<a href="'+aud+'" target="_blank" rel="noopener" title="Экран для зрителей">'+icon('screen')+'<span>Экран</span></a>'+btn('join',icon('qr')+' Команды')+btn('reset',icon('reset'),'',false,'Начать заново')+'</nav>':'<div class="edition">Новогодний выпуск</div>')+'</header>'+
- (b?board():'<section class="panel">'+(q?question(false):finalUI(false))+'</section>')+
+ (b?board():'<section class="panel">'+(q?question(false):r?solution():finalUI(false))+'</section>')+
  '<div class="scores">'+ids.map(score).join('')+'</div>'+
- (b&&(h||s.notice)?'<footer>'+(h?'<div class="meter"><b>'+count+' / 30</b><i style="--progress:'+count/30*100+'%"></i></div>':'')+'<span id="status">'+esc(s.notice||'')+'</span>'+(h?btn('round:'+(s.r+1),s.r===2?'В финал →':'Следующий раунд →'):'')+'</footer>':'')
+ (b&&(h||s.notice)?'<footer>'+(h?'<div class="meter"><a class="source" href="sources.html" target="_blank" rel="noopener">Источники</a><b>'+count+' / 30</b><i style="--progress:'+count/30*100+'%"></i></div>':'')+'<span id="status">'+esc(s.notice||'')+'</span>'+(h?btn('round:'+(s.r+1),s.r===2?'В финал →':'Следующий раунд →'):'')+'</footer>':'')
  tick()
 }
 
@@ -204,7 +225,7 @@ function action(b){
 }
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(b&&!b.disabled&&!b.classList.contains('buzz'))action(b)})
 document.addEventListener('pointerdown',e=>{let b=e.target.closest('.buzz');if(b&&!b.disabled)action(b)})
-document.addEventListener('keydown',e=>{if(h&&!dlg.open&&!e.repeat&&s.phase==='question'&&/^[123]$/.test(e.key)){initSound();send('buzz',null,+e.key-1)}})
+document.addEventListener('keydown',e=>{if(h&&!dlg.open&&!e.repeat&&s.phase==='reveal'&&e.key==='Escape')send('back');if(h&&!dlg.open&&!e.repeat&&s.phase==='question'&&/^[123]$/.test(e.key)){initSound();send('buzz',null,+e.key-1)}})
 if(joinInfo)phoneRoom()
 else if(lan){request();setInterval(()=>request(),450)}
 else{
