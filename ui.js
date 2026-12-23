@@ -68,7 +68,9 @@ function update(v){
  else if(v.notice)tone(170,.42)
  else tone(480,.19)
  }
- stamp=next;s=v;h=role==='host';render()
+ const keepEntry=joinInfo&&$('#entry')&&s?.phase===v.phase&&
+  !(v.phase==='bet'?v.bets:v.sent).includes(role)
+ stamp=next;s=v;h=role==='host';if(!keepEntry)render()
 }
 async function request(cmd){
  if(!lan){
