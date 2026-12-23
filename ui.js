@@ -261,11 +261,11 @@ function peek(answer){
 function picture(q,reveal=false){
  if(!reveal&&q>=41&&q<=44){
  const [x,y,w,h]=[[48,66,15,27],[18,0,65,11],[43,47,19,16],[70,13,19,23]][q-41]
- return '<figure class="frame f'+q+'"><div class="hiddenDetail"><img alt="Фото с закрытой деталью" draggable="false" src="photo/q'+q+'r.webp?v=24"><i style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">?</i></div></figure>'
+ return '<figure class="frame f'+q+'"><div class="hiddenDetail"><img alt="Фото с закрытой деталью" draggable="false" src="photo/q'+q+'r.webp?v=25"><i style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">?</i></div></figure>'
  }
  if(isBrain(q))return '<figure class="frame brain"><img alt="" src="'+(stored(q)?.src||'photo/q'+q+'.webp')+'"></figure>'
- const large=reveal&&[0,2,3,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24,40,41,42,43,44,65,66,67,68,69].includes(q)
- return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=24" draggable="false">'+'</figure>'
+ const large=reveal&&[0,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,40,41,42,43,44,65,66,67,68,69].includes(q)
+ return '<figure class="frame f'+q+'"><img alt="'+(reveal?(q>=10&&q<=14?'Афиша фильма':'Разгадка'):'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=25" draggable="false">'+'</figure>'
 }
 function solution(){
  return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(isBrain(s.q)?responseFor(s.q):s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+(isBrain(s.q)?'':'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a>')+'</div>':'')+'</section>'
