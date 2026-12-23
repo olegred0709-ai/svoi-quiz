@@ -44,7 +44,7 @@ function hostRoom(){
  }
  return
  }
- if(!['buzz','bet','answer'].includes(cmd.op))return
+ if(!['buzz','bet','answer','target','guess'].includes(cmd.op))return
  if(act(localState,String(i),cmd))publishState()
  else c.send({state:view(localState,'screen'),time:Date.now(),seat:i})
  })

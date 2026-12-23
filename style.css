@@ -398,3 +398,18 @@ main .surprise h1{font-size:min(6.6vw,9vh);line-height:1.05;margin:0;color:#fff4
 .frame .hiddenDetail img{display:block;border:0;pointer-events:none}
 .hiddenDetail i{position:absolute;background:#b62330;color:#fff4d7;box-shadow:inset 0 0 0 3px #ffd483;border-radius:12%;display:grid;place-items:center;font-size:min(5vh,4vw);font-style:normal;font-weight:900;line-height:1}
 @media(max-aspect-ratio:6/5){.hiddenDetail i{font-size:min(2.6vh,5vw)}}
+
+.event20 .seal{width:10vh;height:10vh;font-size:4.9vh}
+main .event20 h1{font-size:min(5.1vw,7.7vh);overflow-wrap:anywhere}
+.event20 strong{font-size:min(1.7vw,2.4vh);text-transform:none;letter-spacing:0}
+.event20 button{margin:0}
+.event20 .actions{margin-top:1vh}
+.event20 .removeTask{background:transparent;color:#ffe8ce;text-decoration:underline;box-shadow:none}
+.event20 .teamPick{color:#092820}
+.event20 .teamPick.pick0{background:#8cdbed}.event20 .teamPick.pick1{background:#ff846b}.event20 .teamPick.pick2{background:#cfdf65}.event20 .teamPick:enabled:hover{background:#fff5da}.phone .event20 .teamPick{min-width:52vw;min-height:54px}
+.phone .event20 strong{font-size:4.2vw}
+.phone .event20 h1{font-size:8vw}
+.phone .event20 .actions{display:grid;grid-template-columns:1fr;max-width:90vw}
+#estimate{background:#fff5da;border-radius:.35em;color:#092820;padding:.6em 1em;text-align:center;width:100%;font-size:1.2em}
+.host[data-phase=modifier] .panel{overflow:auto}
+@media(max-width:680px){.host .event20 strong{font-size:4vw}.host .event20 h1{font-size:7vw}}

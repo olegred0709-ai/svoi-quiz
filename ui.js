@@ -194,16 +194,17 @@ function update(v){
  let next=v.rev+'|'+v.online+'|'+v.names
  if(stamp===next)return
  if(s&&s.rev!==v.rev&&h){
- if(v.phase==='modifier')[392,494,587,784].forEach((n,j)=>tone(n,.32,j*.105))
+ if(v.phase==='modifier'&&(s.phase!==v.phase||s.q!==v.q))[392,494,587,784].forEach((n,j)=>tone(n,.32,j*.105))
  else if(v.phase==='win')[523,659,784,1047].forEach((n,j)=>tone(n,.7,j*.19))
  else if(v.who!=null)tone(850,.4)
  else if(v.notice?.includes('+')){tone(660);tone(990,.32,.11)}
  else if(v.notice)tone(170,.42)
  else tone(480,.19)
  }
+ const typing=document.activeElement?.id==='estimate',typed=$('#estimate')?.value
  const keepEntry=joinInfo&&$('#entry')&&s?.phase===v.phase&&
   !(v.phase==='bet'?v.bets:v.sent).includes(role)
- stamp=next;s=v;h=role==='host';if(!keepEntry)render()
+ stamp=next;s=v;h=role==='host';if(!keepEntry)render();if(typed&&$('#estimate'))$('#estimate').value=typed;if(typing)document.querySelector('#estimate')?.focus()
 }
 async function request(cmd){
  if(!lan){
@@ -269,26 +270,48 @@ function solution(){
 }
 
 
-const titles=['Плюс-минус','Фальстарт','Иммунитет','Двойная цена','Ограбление','Выбор ведущего']
-function upNext(){
- return s.queued?.length?'Дальше · '+s.queued.map(m=>titles[m]).join(' → '):''
-}
+function upNext(){return s.double?'Следующий вопрос ×2':''}
 function eventCard(){
- const n=s.mod,pair=s.exchange
- const line=[
- pair?'«'+esc(teams[pair[0]])+'» отдаёт 1 000 очков команде «'+esc(teams[pair[1]])+'».':'Счёт равный. Никто не отдаёт очки.',
- 'Кнопки включатся через три секунды после появления вопроса.',
- 'За неверные ответы очки не снимаются.',
- 'Выигрыш и штраф удваиваются.',
- 'За верный ответ команда забирает ещё 500 очков у сильнейшего соперника.',
- 'Ведущий решает, кто отвечает. Кнопки команд отключены.'
- ][n]
- return '<div class="surprise"><div class="seal">'+['±','3 с','✓','×2','500','?'][n]+'</div><div class="ribbon">Модификатор</div><h1>'+titles[n]+'</h1><p>'+line+'</p><strong>'+(n===0?'Итог на табло':s.queued?.length>1?'Через один вопрос':'На следующий вопрос')+'</strong>'+(h?btn('back','К табло →','primary'):'')+'</div>'
+ const n=s.mod,t=s.task,pair=s.exchange,owner=t.owner,choose=op=>ids.filter(j=>j!==owner).map(j=>btn(op+':'+j,esc(teams[j]),'teamPick pick'+j)).join('')
+ let line='',sub='',controls='',heading=mods[n],stamp=['±','⇄','≈','×2','✕','?'][n]
+ if(n===0)line=pair?'«'+esc(teams[pair[0]])+'» отдаёт 1 000 очков команде «'+esc(teams[pair[1]])+'».':'Счёт равный. Никто не отдаёт очки.'
+ else if(n===3){
+ line='Следующий вопрос стоит вдвое больше.'
+ sub='Верно — двойной выигрыш. Ошибка — двойной штраф.'
+ }else if(t.done){
+ line=esc(t.result)
+ if(n===2){
+ heading='Ответ · '+fmt(t.correct)
+ sub=ids.map(j=>esc(teams[j])+' · '+fmt(t.guesses[j])).join('　')
+ }
+ if(n===4)sub='Засчитано ответов · '+t.count
+ }else if(n===2){
+ line=t.prompt
+ sub='Ближайший ответ приносит '+fmt(s.price)+' очков. Ответили '+t.sent.length+' из 3.'
+ if(h)controls=t.sent.length===3?btn('compare','Сравнить ответы','primary'):ids.map(j=>btn('guess:'+j,esc(teams[j])+(t.sent.includes(j)?' ✓':' · ввести'),'teamPick pick'+j,t.sent.includes(j))).join('')
+ else if(ids.includes(Number(role)))controls=t.sent.includes(Number(role))?'<strong>Ответ принят</strong>':'<input id="estimate" aria-label="Ваше число" inputmode="numeric" maxlength="9" placeholder="Ваше число">'+btn('guess','Отправить','primary')
+ }else if(owner===null){
+ line=n===1?'Команда, открывшая ячейку, меняется счётом с соперником.':n===5?'Передайте вопрос сопернику. Только он сможет ответить.':'Отвечайте неправильно, пока ведущий не скажет «Стоп».'
+ sub=(n===4?'За каждый неверный ответ +100. ':'')+'Кто открыл ячейку?'
+ if(h)controls=choose('owner')
+ }else if(n===4){
+ heading=esc(teams[owner])+' · +'+fmt(t.count*100)
+ line=t.prompt
+ sub='Отвечайте неправильно до команды «Стоп»'
+ if(h)controls=btn('wrongPoint','Засчитать +100','good')+btn('passQuick','Дальше без очков')+btn('endQuick','Стоп','bad')
+ }else{
+ line='«'+esc(teams[owner])+'», '+(n===1?'с кем меняетесь очками?':'кому передаёте вопрос?')
+ sub=n===1?'Команды обменяются всем счётом.':'Одна попытка без перехвата'+(s.double?' · Цена ×2':'')
+ if(h||Number(role)===owner)controls=choose('target')
+ }
+ if(h)controls+=t.done?btn('back','К табло →','primary'):btn('cancelTask','Снять','removeTask')
+ return '<div class="surprise event20"><div class="seal">'+stamp+'</div><div class="ribbon">'+(n===5?'Секрет':n===4&&owner!==null?'Отвечай неправильно':'Модификатор')+'</div><h1>'+heading+'</h1><p>'+line+'</p>'+(sub?'<strong>'+sub+'</strong>':'')+(controls?'<div class="actions">'+controls+'</div>':'')+'</div>'
 }
+
 function question(phone,i){
  let a=s.who,wait=s.ready>now(),busy=a!==null,lock=s.block.includes(i)
  let title='<div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div>'
- if(s.mod!=null)title+='<div class="gold">✦ '+mods[s.mod]+'</div>'
+ if(s.mod!=null)title+='<div class="gold">✦ '+mods[s.mod]+(s.mod===5&&s.price>(s.q%5+1)*(s.r+1)*100?' · ×2':'')+'</div>'
  if(wait)title+='<span id="delay"></span>'
  if(phone)return title+btn('buzz',busy?(a===i?'Отвечай':teams[a]):lock?'Пас':s.mod===5?'Выбор':wait?'…':'ЖМИ',busy&&a!==i?'buzz taken':'buzz',busy||lock||wait||s.mod===5)
  let photo=illustrated(s.q),body=(photo?picture(s.q)+'<section class="copy">':'')+title+'<h1>'+cards[s.q][0]+'</h1>'
@@ -333,7 +356,7 @@ function broadcast(p,count){
  let info=regular?tm():p==='answer'?tm():''
  if(b)info+='<div class="played">'+count+' из 30</div>'
  if(q||r)info+='<div class="category">'+esc(cats[Math.floor(s.q/5)])+'</div>'
- if(q&&s.mod!=null)info+='<div class="event"><b>Модификатор</b>'+mods[s.mod]+'</div>'
+ if(q&&s.mod!=null)info+='<div class="event"><b>Модификатор</b>'+mods[s.mod]+(s.mod===5&&s.price>(s.q%5+1)*(s.r+1)*100?' · ×2':'')+'</div>'
  let title=b?ornament(s.r+1,'Раунд'):regular?'<div class="value"><span>'+(r?'Ответ':'Раунд '+(s.r+1))+'</span><b>'+fmt(s.price)+'</b></div>':ornament('★','Финал')
  let status=q?(s.ready>now()?'<span id="delay"></span>':s.who!=null?'Отвечает «'+teams[s.who]+'»':s.notice|| (s.mod===5?'Выбор ведущего':'Ждём нажатия')):regular?esc(b&&upNext()||s.notice):''
  let body=''
@@ -375,6 +398,13 @@ function submit(i,v){
 function action(b){
  if(!b.dataset.a)return;let [op,z]=b.dataset.a.split(':'),x=Number(z)
  if(h)initSound()
+ if(op==='guess'){
+ const raw=h?prompt('Ответ команды «'+teams[x]+'»') : $('#estimate').value
+ if(raw==null)return
+ if(!/^\d{1,9}$/.test(raw.trim()))return alert('Введите целое число от 0 до 999 999 999.')
+ return request({op,x:Number(raw),t:x,roundId:s.task.id})
+ }
+ if(op==='cancelTask'&&!confirm('Снять карточку? Уже начисленные очки сохранятся.'))return
  if(op==='reverse'||op==='normal')return bundled(op==='reverse')
  if(op==='stop'){trackId=null;stopTrack();if(!track){loading='';render()}return}
  if(op==='demo'||op==='sound')stopTrack()
@@ -407,7 +437,7 @@ else if(lan){request();setInterval(()=>request(),450)}
 else{
  bc=new BroadcastChannel('svoi-v1')
  if(role==='host'){
- localState=JSON.parse(localStorage.svoi||'null')||fresh()
+ localState=restoreBoard(JSON.parse(localStorage.svoi||'null')||fresh());localStorage.svoi=JSON.stringify(localState)
  hostView();if(sessionStorage.room)hostRoom();bc.onmessage=()=>bc.postMessage(view(localState,'screen'));bc.postMessage(view(localState,'screen'))
  }else{bc.onmessage=e=>{if(e.data.phase)update(e.data)};main.textContent='Откройте вкладку ведущего';bc.postMessage('hello')}
 }

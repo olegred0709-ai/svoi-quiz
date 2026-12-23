@@ -115,7 +115,41 @@ const finals=`Размер имеет значение|У какого живо�
 Дела давно минувших дней|Против кого Австралия в 1932 году отправила военных с пулемётами в район Кэмпиона?|Эму
 Трудности перевода|Во Франции этот фильм назвали «Мама, я пропустил самолёт». Как он называется у нас?|Один дома
 А что, так можно было?|Кевин Шелли разбил головой 46 одинаковых предметов за минуту. Что это?|Сиденья для унитаза`.split('\n').map(x=>x.split('|'))
-const mods=['Лидер отдаёт 1 000 последней команде','Кнопки задержаны на 3 секунды','Иммунитет от штрафа','Двойная цена','Верно — заберите ещё 500 у соперника с наибольшим счётом','Ведущий назначает отвечающего']
+const mods=['Плюс-минус','Обмен очками','Примерно','Двойная цена','Отвечай неправильно','Вопрос с секретом']
+const estimates=[
+ ['Сколько минут в 31 дне?',44640],
+ ['Сколько секунд в одной неделе?',604800],
+ ['Сколько клеток на 37 шахматных досках?',2368],
+ ['Сколько минут длится февраль в високосном году?',41760],
+ ['Сколько секунд в 45 школьных уроках по 45 минут?',121500],
+ ['Сколько мандаринов в 84 ящиках по 36 штук?',3024],
+ ['Сколько часов в 365 днях?',8760],
+ ['Сколько дней в 1234 неделях?',8638]
+]
+const quick=['Сколько будет два плюс два?','Что надевают на ноги зимой?','Кто говорит «мяу»?','Какой сейчас месяц?','На чём пишут мелом?','Какого цвета снег?','Что идёт после пятницы?','Сколько у тебя носов?','Что кладут под ёлку?','Чем чистят зубы?','Сколько колёс у велосипеда?','Где живут рыбы?','Какой город — столица России?','Чем едят суп?','Что тает на солнце?','Кто приносит подарки на Новый год?','Сколько минут в часе?','Что светит днём на небе?','Что идёт из крана?','Как называется наша игра?','Зачем нужен будильник?','Сколько пальцев на одной руке?','Что растёт на яблоне?','Какого цвета трава летом?','Кто лает?','Сколько месяцев в году?','Чем открывают замок?','Кто учится в школе?','Что мы пьём из кружки?','Сколько углов у квадрата?']
+function shuffled(values){
+ const a=values.slice()
+ for(let n=a.length-1;n>0;n--){let j=pick(n+1);[a[n],a[j]]=[a[j],a[n]]}
+ return a
+}
+function deal(used=[],previous={}){
+ const pool=shuffled([0,1,2,3,4]),special={}
+ for(let r=0;r<3;r++){
+ const cells=shuffled(Array.from({length:30},(_,j)=>30*r+j).filter(k=>!used.includes(k)&&!(k in previous)))
+ const secret=cells.find(k=>k<85)
+ if(secret!=null)special[secret]=5
+ for(const k of cells.filter(k=>k!==secret).slice(0,r?2:1))special[k]=pool.pop()
+ }
+ return {rules:20,special,double:false,task:null,exchange:null,mod:null}
+}
+function restoreBoard(s){
+ if(s.rules===20)return s
+ const doubled=s.queued?.includes(3)
+ Object.assign(s,deal(s.used),{double:!!doubled})
+ if(s.phase==='modifier'){s.phase='board';s.q=null}
+ return s
+}
+
 const teams=['Север','Искра','Лайм'],ids=[0,1,2],pick=n=>Math.floor(Math.random()*n)
 function register(s,id,raw){
  s.members??=[];s.names??=[]
@@ -126,56 +160,95 @@ function register(s,id,raw){
  if(s.names.some(n=>n.toLowerCase()===name.toLowerCase()))return 'Такое название уже есть. Придумайте другое.'
  s.members.push(id);s.names.push(name)
 }
-function fresh(){
- let pool=mods.map((_,i)=>i),special={}
- for(let r of [0,1,2,2]){let i;do{i=r*30+pick(30)}while(i in special);special[i]=pool.splice(pick(pool.length),1)[0]}
- return {queued:[],exchange:null,q:null,mod:null,who:null,members:[],names:[],special,score:[0,0,0],phase:'board',r:0,used:[],end:0,left:1500000,rev:0,notice:'',wagers:{},answers:{},marks:{},themes:finals.map((_,i)=>i),turn:0}
+function fresh(previous){
+ return {...deal([],previous),q:null,mod:null,who:null,members:[],names:[],score:[0,0,0],phase:'board',r:0,used:[],end:0,left:1500000,rev:0,notice:'',wagers:{},answers:{},marks:{},themes:finals.map((_,i)=>i),turn:0}
 }
 function act(s,role,{op,x,t,roundId},now=Date.now()){
  let h=role==='host',i=h?t:Number(role),p=s.phase,m=s.mod
  if(!h&&!ids.includes(i))return
- if(!h&&!['buzz','bet','answer'].includes(op))return
+ if(!h&&!['buzz','bet','answer','target','guess'].includes(op))return
+ const name=j=>s.names?.[j]||teams[j]
  const rank=()=>ids.slice().sort((a,b)=>s.score[b]-s.score[a])
  const finish=msg=>{if(s.q!=null&&(s.q<35||s.q>=40&&s.q<45||s.q>=60&&s.q<70)){s.phase='reveal';s.solution=cards[s.q][1];s.notice=msg;s.who=null;return}s.phase='board';s.notice=msg;s.mod=null;s.who=null;s.q=null}
- if(op==='reset'){delete s.solution;Object.assign(s,fresh(),{rev:s.rev})}
+ if(op==='reset'){delete s.solution;Object.assign(s,fresh(s.special),{rev:s.rev})}
  else if(op==='back'&&p==='reveal'){s.phase='board';delete s.solution;s.q=null;s.mod=null}
  else if(op==='clock'&&p==='board'){
  if(s.end){s.left=Math.max(0,s.end-now);s.end=0}else if(s.left)s.end=now+s.left
  }
  else if((op==='jump'||op==='round'&&p==='board'&&x===s.r+1)&&[0,1,2,3].includes(x)){
  delete s.solution
- Object.assign(s,{r:Math.min(2,x),phase:x===3?'cut':'board',end:0,left:x?1800000:1500000,notice:'',q:null,mod:null,who:null,block:[],ready:0,turn:0,wagers:{},answers:{},marks:{},themes:finals.map((_,i)=>i)})
+ Object.assign(s,{r:Math.min(2,x),phase:x===3?'cut':'board',end:0,left:x?1800000:1500000,notice:'',q:null,mod:null,who:null,block:[],ready:0,task:null,turn:0,wagers:{},answers:{},marks:{},themes:finals.map((_,i)=>i)})
  if(x===3)s.order=rank().reverse()
  }
  else if(op==='open'&&p==='board'&&Number.isInteger(x)&&Math.floor(x/30)===s.r&&!s.used.includes(x)&&(s.end?s.end>now:s.left>0)){
  if(!s.end)s.end=now+s.left
- s.queued??=[]
  const event=s.special[x]
- if(event!=null){
- Object.assign(s,{phase:'modifier',q:x,mod:event,notice:'',who:null,block:[],ready:0,price:(x%5+1)*(s.r+1)*100,exchange:null})
  s.used.push(x)
+ Object.assign(s,{q:x,mod:null,notice:'',who:null,block:[],ready:0,price:(x%5+1)*(s.r+1)*100,exchange:null,task:null,draw:null})
+ if(event==null){
+ s.phase='question'
+ if(s.double){s.mod=3;s.price*=2;s.double=false}
+ }else{
+ s.phase='modifier';s.mod=event
+ const task=s.task={id:s.rev+1,owner:null,done:false,result:''}
  if(event===0){
  const [first,,last]=rank()
  if(s.score[first]!==s.score[last]){s.score[first]-=1000;s.score[last]+=1000;s.exchange=[first,last]}
- }else s.queued.push(event)
+ task.done=true
+ }else if(event===3){s.double=true;task.done=true}
+ else if(event===2){task.index=pick(estimates.length);task.guesses={}}
+ else if(event===4){task.count=0;task.step=0;task.order=shuffled(quick.map((_,j)=>j))}
+ }
+ }
+ else if(p==='modifier'&&op==='owner'&&[1,4,5].includes(m)&&s.task.owner===null&&ids.includes(x)){
+ s.task.owner=x
+ }
+ else if(p==='modifier'&&op==='target'&&[1,5].includes(m)&&!s.task.done&&ids.includes(s.task.owner)&&ids.includes(x)&&x!==s.task.owner&&roundId===s.rev&&(h||i===s.task.owner)){
+ let a=s.task.owner
+ if(m===1){
+ ;[s.score[a],s.score[x]]=[s.score[x],s.score[a]]
+ s.task.result='«'+name(a)+'» и «'+name(x)+'» обменялись очками.'
+ s.task.done=true
  }else{
- s.q=x;s.used.push(x);s.notice='';s.phase='question';s.who=null;s.block=[];s.mod=m=s.queued.shift()??null;s.ready=now+(m===1?3000:0);s.price=(x%5+1)*(s.r+1)*100*(m===3?2:1);s.draw=null
+ s.phase='question';s.who=x
+ if(s.double){s.price*=2;s.double=false}
  }
  }
- else if(p==='modifier'&&op==='back'){
- s.phase='board';s.q=null;s.mod=null;s.exchange=null
+ else if(p==='modifier'&&m===2&&!s.task.done&&op==='guess'&&ids.includes(i)&&!(i in s.task.guesses)&&Number.isSafeInteger(x)&&x>=0&&x<=999999999&&roundId===s.task.id){
+ s.task.guesses[i]=x
  }
+ else if(p==='modifier'&&m===2&&!s.task.done&&op==='compare'&&ids.every(j=>j in s.task.guesses)){
+ let correct=estimates[s.task.index][1],dist=ids.map(j=>Math.abs(correct-s.task.guesses[j])),best=Math.min(...dist)
+ let winners=ids.filter(j=>dist[j]===best)
+ winners.forEach(j=>s.score[j]+=s.price)
+ s.task.result=winners.map(name).join(' и ')+' +'+s.price
+ s.task.done=true
+ }
+ else if(p==='modifier'&&m===4&&!s.task.done&&ids.includes(s.task.owner)&&['wrongPoint','passQuick','endQuick'].includes(op)&&roundId===s.rev){
+ let a=s.task.owner
+ if(op==='wrongPoint'){s.task.count++;s.score[a]+=100}
+ if(op==='endQuick'){
+ s.task.done=true;s.task.result=name(a)+' +'+s.task.count*100
+ }else s.task.step++
+ }
+ else if(p==='modifier'&&op==='back'&&s.task.done){
+ s.phase='board';s.q=null;s.mod=null;s.exchange=null;s.notice=s.task.result;s.task=null
+ }
+ else if(p==='modifier'&&op==='cancelTask'&&!s.task.done){
+ s.phase='board';s.q=null;s.mod=null;s.task=null;s.notice='Карточка снята'
+ }
+
+
  else if(p==='question'&&op==='buzz'&&roundId===s.rev&&ids.includes(i)&&s.who===null&&!s.block.includes(i)&&now>=s.ready&&(h||m!==5))s.who=i
  else if(p==='question'&&op==='demo'&&s.q>=35&&s.q<40)s.demo=true
  else if(p==='question'&&op==='skip')finish('Вопрос снят')
  else if(p==='question'&&s.who!==null&&((s.q<85&&['yes','no'].includes(op))||(s.q>=85&&op==='spin'&&ids.includes(x)))){
  let a=s.who,ok=op==='yes',mul=1,desc=''
  if(op==='spin'){let z=pick(9),v=z===8?2:z%2;desc=['Красное','Чёрное','Зеро'][v]+' · ';ok=x===v;if(v===2)mul=5}
- let delta=ok?s.price*mul:m===2?0:-s.price
- if(ok&&m===4){s.score[rank().find(v=>v!==a)]-=500;delta+=500}
+ let delta=ok?s.price*mul:-s.price
  s.score[a]+=delta;s.block.push(a);s.who=null
  let msg=desc+(s.names?.[a]||teams[a])+' '+(delta>0?'+':'')+delta
- if(ok||s.block.length===3||op==='spin')finish(msg)
+ if(m===5||ok||s.block.length===3||op==='spin')finish(msg)
  else s.notice=msg+' · Перехват!'
  }
  else if(p==='cut'&&op==='cut'&&s.themes.includes(x)){s.themes.splice(s.themes.indexOf(x),1);s.turn++;if(s.themes.length===1)s.phase='bet'}
@@ -191,6 +264,15 @@ function act(s,role,{op,x,t,roundId},now=Date.now()){
 }
 function view(s,role){
  let {members,special,wagers,answers,marks,...v}=s
+ if(s.task){
+ const {guesses,order,...task}=s.task
+ v.task=task
+ if(guesses){
+ task.prompt=estimates[task.index][0];if(task.done)task.correct=estimates[task.index][1];delete task.index;task.sent=Object.keys(guesses).map(Number)
+ if(task.done)task.guesses=guesses
+ }
+ if(order)task.prompt=quick[order[task.step%order.length]]
+ }
  v.bets=Object.keys(wagers);v.sent=Object.keys(answers)
  if(role==='host'&&['judge','win'].includes(s.phase))Object.assign(v,{wagers,answers,marks})
  return v
