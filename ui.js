@@ -167,6 +167,48 @@ function finalUI(phone,i){
  if(h)a+=bet?btn('start','Открыть вопрос · 60 с','primary',done.length<3):'<div id="judge">'+btn('judge','Проверить','primary',true)+'</div>'
  return a
 }
+function ornament(text,caption){
+ let ticks=Array.from({length:60},(_,j)=>'<path d="M110 32v'+(j%5?4:9)+'" stroke="#fddc93" stroke-width="'+(j%5?1:2.5)+'" transform="rotate('+j*6+' 110 124)"/>').join('')
+ return '<div class="orn"><svg viewBox="0 0 220 234" aria-hidden="true"><defs><linearGradient id="brass" x2="1" y2=".6"><stop stop-color="#b87520"/><stop offset=".23" stop-color="#ffe4a0"/><stop offset=".43" stop-color="#ba7624"/><stop offset=".69" stop-color="#ffecaa"/><stop offset="1" stop-color="#bb7026"/></linearGradient><radialGradient id="glass" cx=".35" cy=".2" r=".82"><stop stop-color="#ec5640"/><stop offset=".45" stop-color="#b31425"/><stop offset=".91" stop-color="#6c0c1a"/><stop offset="1" stop-color="#94201d"/></radialGradient></defs><circle cx="110" cy="12" r="10" stroke="url(#brass)" stroke-width="4" fill="none"/><rect x="89" y="12" width="42" height="19" rx="4" fill="url(#brass) #ffce75"/><circle cx="110" cy="124" r="101" fill="url(#glass) #c61b2c" stroke="url(#brass)" stroke-width="7"/><circle cx="110" cy="124" r="79" fill="none" stroke="#ffca70" opacity=".7"/>'+ticks+'<path d="M41 70Q68 28 128 40Q64 51 41 70" fill="#fff" opacity=".4"/><path fill="#ffe5ae" d="M110 173l3 9 10 2-10 2-3 9-3-9-10-2 10-2z"/></svg><div><span>'+caption+'</span><b>'+text+'</b></div></div>'
+}
+function garland(){
+ let pine=''
+ for(let i=0;i<9;i++){
+ let needles=''
+ for(let j=0;j<20;j++){
+ let l=10+Math.sin(j*.16)*10
+ needles+='<path d="M'+j*3+' 0l'+l+' -'+l+'m-'+l+' '+l+'l'+l+' '+l+'" stroke="'+['#205b43','#458364','#2b7456','#72a77b'][j%4]+'" stroke-width="2"/>'
+ }
+ pine+='<g transform="translate('+i*23+' '+(6+3*Math.sin(i))+') rotate('+(i%2?2:23)+')">'+needles+'</g>'
+ }
+ return '<svg class="pine" viewBox="0 0 260 100" aria-hidden="true">'+pine+'<g stroke="#d4ab59" fill="none"><path d="M43 13v47M107 13v27M186 10v24"/></g><circle cx="43" cy="65" r="15" fill="url(#glass) #c61b2c" stroke="#ffcf8a"/><path d="M29 64l7 4 7-5 7 5 7-4" stroke="#ffdd8a" fill="none" stroke-width="2"/><circle cx="107" cy="44" r="10" fill="url(#brass) #ffce75"/><circle cx="186" cy="37" r="6" fill="url(#glass) #c61b2c"/><g fill="#ffedb2">'+[8,30,57,78,101,132,161,182,205,234].map((x,i)=>'<circle cx="'+x+'" cy="'+(15+9*Math.sin(i*2))+'" r="3"/>').join('')+'</g></svg>'
+}
+function podium(i){
+ let hot=s.phase==='question'&&s.who===i,wrong=s.phase==='question'&&s.block.includes(i)
+ let win=s.phase==='win'&&s.score[i]===Math.max(...s.score)
+ let correct=['board','reveal'].includes(s.phase)&&s.notice.includes(teams[i]+' +')
+ let status=hot?'Отвечает':wrong?'Ошибка':win?'Победа':correct?'Верно':(['answer','bet'].includes(s.phase)&&(s.phase==='bet'?s.bets:s.sent).includes(String(i)))?'Принято':''
+ return '<div class="podium '+(hot||win?'lit':wrong?'miss':correct?'hit':'')+'" style="--c:'+colors[i]+'"><i>'+badge(i)+'</i><div><b>'+teams[i]+'</b>'+(status?'<small>'+status+'</small>':'')+'</div><strong>'+fmt(s.score[i])+'</strong></div>'
+}
+function broadcast(p,count){
+ const b=p==='board',q=p==='question',r=p==='reveal',regular=b||q||r
+ let info=regular?tm():p==='answer'?tm():''
+ if(b)info+='<div class="played">'+count+' из 30</div>'
+ if(q||r)info+='<div class="category">'+esc(cats[Math.floor(s.q/5)])+'</div>'
+ if(q&&s.mod!=null)info+='<div class="event"><b>Модификатор</b>'+mods[s.mod]+'</div>'
+ let title=b?ornament(s.r+1,'Раунд'):regular?'<div class="value"><span>'+(r?'Ответ':'Раунд '+(s.r+1))+'</span><b>'+fmt(s.price)+'</b></div>':ornament('★','Финал')
+ let status=q?(s.ready>now()?'<span id="delay"></span>':s.who!=null?'Отвечает «'+teams[s.who]+'»':s.notice|| (s.mod===5?'Выбор ведущего':'Ждём нажатия')):regular?esc(s.notice):''
+ let body=''
+ if(q||r){
+ let prompt=r?esc(s.solution):s.q>=35&&s.q<40&&!s.demo?'Угадайте трек':esc(cards[s.q][0])
+ let pics=s.q<30
+ body='<section class="stage '+(pics?'withPic':'')+'">'+(pics?picture(s.q,r):'')+'<section class="words"><h1>'+prompt+'</h1>'+(!r&&choices[s.q]?'<p>'+choices[s.q]+'</p>':'')+(!r&&s.q>=15&&s.q<20?'<small>Название выдумано для игры</small>':'')+'</section></section>'
+ }else body=b?board():'<section class="stage closing">'+finalUI(false)+'</section>'
+ main.className='screen broadcast'+(main.dataset.cue===p?'':' enter');main.dataset.cue=p
+ main.innerHTML='<aside>'+logo+title+info+'<div id="status">'+status+'</div></aside>'+body+'<div class="roster">'+ids.map(podium).join('')+'</div>'+garland()+(p==='win'?'<div class="snowfall">'+Array.from({length:56},(_,i)=>'<i style="left:'+((i*37)%100)+'%;animation-delay:'+((i*13)%31)/10+'s"></i>').join('')+'</div>':'')
+ tick()
+}
+
 function render(){
  let p=s.phase,b=p==='board',q=p==='question',i=Number(role),phone=ids.includes(i),r=p==='reveal',regular=b||q||r
  main.dataset.phase=p
@@ -175,6 +217,7 @@ function render(){
  main.innerHTML=logo+'<div class="phoneTeam">'+badge(i)+teams[i]+'<strong>'+fmt(s.score[i])+'</strong></div><section class="hand">'+(b?'<button disabled class="buzz">Ждём</button><p>Ведущий выбирает вопрос</p>':q?question(true,i):r?'<h2>Вопрос сыгран</h2><p>'+esc(s.notice)+'</p>':finalUI(true,i))+'</section>';tick();return
  }
  let aud=lan?'#'+s.keys?.[3]:'#screen',count=s.used.filter(x=>Math.floor(x/30)===s.r).length
+ if(!h){broadcast(p,count);return}
  main.className=(h?'host':'screen')+((q||r)&&s.q<30?' visual':'')
  main.innerHTML='<header><div class="round"><b>'+(regular?'Раунд '+(s.r+1):'Финал')+'</b>'+(regular||p==='answer'?tm():'')+(b&&h?btn('clock',s.end?'Ⅱ':'▶','',false,s.end?'Остановить таймер':'Запустить таймер'):'')+'</div>'+logo+
  (h?'<nav>'+btn('sound',muted?'×':icon('sound'),'',false,'Звук')+'<a href="'+aud+'" target="_blank" rel="noopener" title="Экран для зрителей">'+icon('screen')+'<span>Экран</span></a>'+btn('join',icon('qr')+' Команды')+btn('reset',icon('reset'),'',false,'Начать заново')+'</nav>':'<div class="edition">Новогодний выпуск</div>')+'</header>'+
