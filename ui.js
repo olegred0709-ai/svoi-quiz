@@ -2,6 +2,7 @@ const $=q=>document.querySelector(q),main=$('main'),dlg=$('dialog'),key=location
 let role=key==='screen'?'screen':'host',h,s,offset=0,stamp='',audio,muted=false,ip,bc,localState,seq=0,applied=0
 const colors=['#8cdbed','#ff846b','#cfdf65'],now=()=>Date.now()+offset
 const icons={
+cake:'M3 19V11Q3 9 5 9H19Q21 9 21 11V19M1 20H23M3 13Q6 17 9 13Q12 17 15 13Q18 17 21 13M12 9V6M12 2Q9 5 12 6Q15 5 12 2Z',
 star:'M12 1V23M1 12H23M4 4L20 20M4 20L20 4M8 3L12 7L16 3M8 21L12 17L16 21M3 8L7 12L3 16M21 8L17 12L21 16',
 bolt:'M14 2L4 14H11L10 22L20 9H13Z',leaf:'M3 21L15 9M6 18C-2 4 14 6 21 2C21 17 15 22 6 18Z',
 smile:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M7 14Q12 21 17 14M8 9h1M15 9h1',
@@ -84,6 +85,7 @@ function tone(freq,d=.16,t=0,type='sine'){
  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.001,a);g.gain.exponentialRampToValueAtTime(.14,a+.015);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g);g.connect(audio.destination);o.start(a);o.stop(a+d)
 }
 const isBrain=q=>q>=30&&q<35
+const cakeCard=q=>q>=65&&q<70
 const illustrated=q=>q!=null&&(q<35||q>=40&&q<45||q>=60&&q<70)
 const stored=q=>isBrain(q)?JSON.parse(localStorage.getItem('svoi-photo-'+q)||'null'):null
 const responseFor=q=>stored(q)?.name||cards[q][1]
@@ -234,7 +236,7 @@ function board(){
  let a='<div class="board">'
  for(let j=0;j<6;j++){
  let n=s.r*6+j
- a+='<div class="cat">'+icon(['smile','head','film','gift','eye','pen','smile','sound','eye','film','pen','gift','pen','eye','head','sound','film','cup'][n])+'<span>'+cats[n]+'</span></div>'
+ a+='<div class="cat">'+icon(['smile','head','film','gift','eye','pen','smile','sound','eye','film','pen','gift','pen','cake','head','sound','film','cup'][n])+'<span>'+cats[n]+'</span></div>'
  for(let k=0;k<5;k++){let q=n*5+k,u=s.used.includes(q),b=u?'·':(s.r+1)*(k+1)*100
  a+=h?btn('open:'+q,b,'tile'+(u?' used':''),u):'<div class="tile '+(u?'used':'')+'" style="justify-content:center">'+b+'</div>'}
  }
@@ -259,11 +261,11 @@ function peek(answer){
 function picture(q,reveal=false){
  if(!reveal&&q>=41&&q<=44){
  const [x,y,w,h]=[[48,66,15,27],[18,0,65,11],[43,47,19,16],[70,13,19,23]][q-41]
- return '<figure class="frame f'+q+'"><div class="hiddenDetail"><img alt="Фото с закрытой деталью" draggable="false" src="photo/q'+q+'r.webp?v=19"><i style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">?</i></div></figure>'
+ return '<figure class="frame f'+q+'"><div class="hiddenDetail"><img alt="Фото с закрытой деталью" draggable="false" src="photo/q'+q+'r.webp?v=21"><i style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">?</i></div></figure>'
  }
  if(isBrain(q))return '<figure class="frame brain"><img alt="" src="'+(stored(q)?.src||'photo/q'+q+'.webp')+'"></figure>'
- const large=reveal&&[0,2,3,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24,40,41,42,43,44].includes(q)
- return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=19" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
+ const large=reveal&&[0,2,3,5,6,7,8,9,15,16,17,18,19,20,21,22,23,24,40,41,42,43,44,65,66,67,68,69].includes(q)
+ return '<figure class="frame f'+q+'"><img alt="'+(reveal?'Разгадка':'Иллюстрация к вопросу')+'" src="photo/q'+q+(large?'r':'')+'.webp?v=21" draggable="false">'+(q===7&&reveal?'<img class="inset" src="photo/q7.webp" alt="">':'')+'</figure>'
 }
 function solution(){
  return picture(s.q,true)+'<section class="copy"><div class="label">'+cats[Math.floor(s.q/5)]+' · '+s.price+'</div><h1>'+esc(isBrain(s.q)?responseFor(s.q):s.solution)+'</h1>'+'<p>'+esc(s.notice)+'</p>'+(h?'<div class="actions">'+btn('back','К табло →','primary')+(isBrain(s.q)?'':'<a class="source" href="sources.html#q'+s.q+'" target="_blank" rel="noopener">Источник</a>')+'</div>':'')+'</section>'
@@ -320,7 +322,7 @@ function question(phone,i){
  else if(h&&s.q<85)body+=peek(responseFor(s.q))
  if(busy)body+='<div style="color:'+colors[a]+'">Отвечает команда «'+teams[a]+'»</div>'
  else body+='<div>'+(s.notice|| (s.mod===5?'Кто отвечает?':'Ждём нажатия'))+'</div>'
- if(h)body+='<div class="actions">'+(!busy?ids.map(t=>btn('buzz:'+t,(t+1)+' · '+teams[t],'',wait||s.block.includes(t))).join(''):s.q>=85?['Красное','Чёрное','Зеро'].map((v,j)=>btn('spin:'+j,v,['bad','','good'][j])).join(''):btn('yes','Верно','good')+btn('no','Неверно','bad'))+btn('skip',illustrated(s.q)?'Раскрыть':'Пропустить')+'</div>'
+ if(h)body+='<div class="actions">'+(!busy?ids.map(t=>btn('buzz:'+t,(t+1)+' · '+teams[t],'',wait||s.block.includes(t))).join(''):cakeCard(s.q)?btn('cake:1','Торт','cakevote')+btn('cake:0','Не торт','cakevote'):s.q>=85?['Красное','Чёрное','Зеро'].map((v,j)=>btn('spin:'+j,v,['bad','','good'][j])).join(''):btn('yes','Верно','good')+btn('no','Неверно','bad'))+btn('skip',illustrated(s.q)?'Раскрыть':'Пропустить')+'</div>'
  return body+(photo?'</section>':'')
 }
 function finalUI(phone,i){
@@ -405,6 +407,7 @@ function action(b){
  return request({op,x:Number(raw),t:x,roundId:s.task.id})
  }
  if(op==='cancelTask'&&!confirm('Снять карточку? Уже начисленные очки сохранятся.'))return
+ if(op==='cake'&&cakeCard(s.q))return send(Boolean(x)===cards[s.q][1].startsWith('Торт!')?'yes':'no')
  if(op==='reverse'||op==='normal')return bundled(op==='reverse')
  if(op==='stop'){trackId=null;stopTrack();if(!track){loading='';render()}return}
  if(op==='demo'||op==='sound')stopTrack()

@@ -413,3 +413,5 @@ main .event20 h1{font-size:min(5.1vw,7.7vh);overflow-wrap:anywhere}
 #estimate{background:#fff5da;border-radius:.35em;color:#092820;padding:.6em 1em;text-align:center;width:100%;font-size:1.2em}
 .host[data-phase=modifier] .panel{overflow:auto}
 @media(max-width:680px){.host .event20 strong{font-size:4vw}.host .event20 h1{font-size:7vw}}
+
+.actions .cakevote{font-size:1.16em;background:#ffe395;color:#0b3229;min-width:7em}.actions .cakevote:hover{background:#fff5da}.stage.withPic:not(.solo) .frame:is(.f65,.f66,.f67,.f68,.f69) img{width:100%;object-fit:contain;background:none;box-shadow:none}
