@@ -358,10 +358,6 @@ footer button{padding:.4em}
 .score strong.minus{color:#700e2d;white-space:nowrap}
 .podium strong.minus{color:#ffdc80}
 .phoneTeam strong.minus{color:#ff998b}
-[data-phase=reveal] .frame.f7{position:relative;width:100%;aspect-ratio:675/370}
-[data-phase=reveal] .frame.f7 img:first-child{width:100%;height:auto;max-height:none;max-width:100%}
-[data-phase=reveal] .frame.f7 img.inset{position:absolute;right:4%;top:18%;width:51%!important;max-height:64%;border:3px solid white;transform:rotate(5deg);box-shadow:0 6px 12px #0005}
-@media(max-width:680px){[data-phase=reveal] .frame.f7{width:min(70vw,43vh)}}
 @media(min-width:681px){[data-phase=reveal] .frame.f6 img:first-child{width:100%!important;height:auto}}
 
 .stage.readsign{flex-direction:column;gap:2vh;padding:1.6vh 1vw}
@@ -415,3 +411,6 @@ main .event20 h1{font-size:min(5.1vw,7.7vh);overflow-wrap:anywhere}
 @media(max-width:680px){.host .event20 strong{font-size:4vw}.host .event20 h1{font-size:7vw}}
 
 .actions .cakevote{font-size:1.16em;background:#ffe395;color:#0b3229;min-width:7em}.actions .cakevote:hover{background:#fff5da}.stage.withPic:not(.solo) .frame:is(.f65,.f66,.f67,.f68,.f69) img{width:100%;object-fit:contain;background:none;box-shadow:none}
+
+[data-phase=reveal] .frame:is(.f5,.f6,.f7,.f8,.f9) img{width:auto;height:auto;max-width:100%;max-height:58vh;object-fit:contain;transform:none}
+@media(max-width:680px){[data-phase=reveal] .frame:is(.f5,.f6,.f7,.f8,.f9) img{max-width:82vw;max-height:30vh}}
