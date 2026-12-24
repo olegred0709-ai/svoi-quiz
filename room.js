@@ -1,7 +1,7 @@
 const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')
 const joinInfo=location.hash.match(/^#join-([a-f0-9]{24})$/)
-let peer,link,connected=false,lastPacket=0,connectingAt=0,cloud='Подключение…'
-const seats=[null,null,null],room=sessionStorage.room||randomId(),guests=new Set()
+let peer,link,connected=false,lastPacket=0,connectingAt=0,cloud='Подключение…',room=sessionStorage.room||randomId()
+const seats=[null,null,null],guests=new Set(),rtc={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}}
 function hostView(){
  let v=view(localState,'host');v.online=seats.map(c=>!!c?.open);update(v)
  const status=$('#cloud');if(status)status.textContent=cloud
@@ -18,14 +18,19 @@ function publishState(){
 }
 function hostRoom(){
  sessionStorage.room=room
- peer=new Peer('svoi-'+room)
- peer.on('open',()=>{cloud='Комната открыта';hostView()})
- peer.on('error',e=>{
- cloud=e.type==='unavailable-id'?'Комната уже открыта. Закройте дубликат вкладки и обновите страницу.':'Нет связи с PeerJS. Проверьте сеть или используйте клавиши 1, 2, 3.'
+ const current=peer=new Peer('svoi-'+room,rtc)
+ current.on('open',()=>{cloud='Комната открыта';hostView()})
+ current.on('error',e=>{
+ if(e.type==='unavailable-id'){
+  if(current!==peer)return
+  peer=null;cloud='Освобождаю занятую комнату…';current.destroy();room=randomId();sessionStorage.room=room;hostView()
+  setTimeout(()=>{if(!peer){hostRoom();if(dlg.open)join()}},350);return
+ }
+ cloud='Нет связи с сервером подключения ('+e.type+'). Проверьте интернет или перезапустите комнату.'
  hostView()
  })
- peer.on('disconnected',()=>{cloud='Восстанавливаем соединение…';hostView();setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()},2300)})
- peer.on('connection',c=>{
+ current.on('disconnected',()=>{cloud='Восстанавливаем соединение…';hostView();setTimeout(()=>{if(!current.destroyed&&current.disconnected)current.reconnect()},2300)})
+ current.on('connection',c=>{
  const id=c.metadata?.device
  c.on('open',()=>{
  if(!/^[a-f0-9]{32}$/.test(id)){c.close();return}
@@ -66,33 +71,45 @@ function attach(c){
 
 function phoneRoom(){
  role='guest';main.className='phone';main.innerHTML=logo+'<h2>Подключаемся…</h2>'
- function offline(){
- connected=false;$('#net').textContent='Нет связи с ведущим. Повторяем подключение…'
- if($('.buzz'))$('.buzz').disabled=true
+ let attemptTimer
+ function offline(message='Ищем ведущего… Повторяем подключение.'){
+  connected=false;$('#net').textContent=message
+  if($('.buzz'))$('.buzz').disabled=true
  }
  function connect(){
- if(!peer.open||connected||Date.now()-connectingAt<9000)return
- connectingAt=Date.now();link?.close()
- let c=link=peer.connect('svoi-'+joinInfo[1],{reliable:true,metadata:{device}})
- c.on('data',msg=>{
- if(c!==link)return
- lastPacket=Date.now();offset=msg.time-lastPacket
- if(msg.replaced){clearInterval(poll);connected=true;main.innerHTML=logo+'<h2>Команда открыта в другой вкладке</h2>';link=null;return}
- if(msg.waiting){connected=true;$('#net').textContent='';lobby(msg.full,msg.error);return}
- if(msg.state)role=String(msg.seat)
- if(msg.state){if(!connected)stamp='';connected=true;$('#net').textContent='';update(msg.state)}
- })
- function lost(){if(link===c)offline()}
- c.on('error',lost);c.on('close',lost)
+  if(!peer.open||connected||Date.now()-connectingAt<3000)return
+  connectingAt=Date.now();link?.close()
+  let c=link=peer.connect('svoi-'+joinInfo[1],{reliable:true,metadata:{device}})
+  clearTimeout(attemptTimer)
+  attemptTimer=setTimeout(()=>{
+   if(link===c&&!connected){c.close();connectingAt=0;offline('Ведущий пока не ответил. Продолжаем поиск…')}
+  },6500)
+  c.on('data',msg=>{
+   if(c!==link)return
+   clearTimeout(attemptTimer);lastPacket=Date.now();offset=msg.time-lastPacket
+   if(msg.replaced){clearInterval(poll);connected=true;main.innerHTML=logo+'<h2>Команда открыта в другой вкладке</h2>';link=null;return}
+   if(msg.waiting){connected=true;$('#net').textContent='';lobby(msg.full,msg.error);return}
+   if(msg.state)role=String(msg.seat)
+   if(msg.state){if(!connected)stamp='';connected=true;$('#net').textContent='';update(msg.state)}
+  })
+  function lost(){clearTimeout(attemptTimer);if(link===c){offline();connectingAt=0;setTimeout(connect,300)}}
+  c.on('error',lost);c.on('close',lost)
  }
- peer=new Peer('svoi-phone-'+randomId())
+ peer=new Peer('svoi-phone-'+randomId(),rtc)
  peer.on('open',connect)
- peer.on('error',()=>{if(!connected)offline()})
+ peer.on('error',e=>{
+  const message=e.type==='peer-unavailable'?'Комната ведущего не найдена. Попросите ведущего заново открыть «Команды» и показать новый QR.':e.type==='browser-incompatible'?'Этот браузер не поддерживает подключение. Откройте QR в Chrome или Safari.':'Нет связи с сервером подключения ('+e.type+'). Продолжаем попытки…'
+  if(!connected)offline(message)
+ })
+ peer.on('disconnected',()=>{
+  if(!connected)offline('Восстанавливаем связь с сервером…')
+  if(!peer.destroyed&&peer.disconnected)setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()},500)
+ })
  const poll=setInterval(()=>{
- if(peer.disconnected&&!peer.destroyed)peer.reconnect()
- if(connected&&Date.now()-lastPacket>10000)offline()
- if(!connected)connect()
- else if(link?.open)link.send({op:'ping'})
- },2500)
- setTimeout(()=>{if(!connected)offline()},7000)
+  if(peer.disconnected&&!peer.destroyed)peer.reconnect()
+  if(connected&&Date.now()-lastPacket>10000)offline('Связь с ведущим прервалась. Подключаемся снова…')
+  if(!connected)connect()
+  else if(link?.open)link.send({op:'ping'})
+ },1500)
+ setTimeout(()=>{if(!connected)offline()},18000)
 }
