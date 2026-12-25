@@ -484,6 +484,8 @@ else{
  bc=new BroadcastChannel('svoi-v1')
  if(role==='host'){
  localState=restoreBoard(JSON.parse(localStorage.svoi||'null')||fresh());localStorage.svoi=JSON.stringify(localState)
- hostView();if(savedRoom)hostRoom();bc.onmessage=()=>bc.postMessage(view(localState,'screen'));bc.postMessage(view(localState,'screen'))
+ // Start the host relay as soon as the board opens so a freshly opened game
+ // is already reachable when teams scan its QR code.
+ hostView();hostRoom();bc.onmessage=()=>bc.postMessage(view(localState,'screen'));bc.postMessage(view(localState,'screen'))
  }else{bc.onmessage=e=>{if(e.data.phase)update(e.data)};main.textContent='Откройте вкладку ведущего';bc.postMessage('hello')}
 }
