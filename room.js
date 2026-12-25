@@ -3,26 +3,31 @@ const randomKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.t
 const joinInfo=location.hash.match(/^#join-([a-f0-9]{24})-([a-f0-9]{64})$/)
 const savedRoom=localStorage.getItem('svoi-room')||sessionStorage.getItem('svoi-room')||sessionStorage.room
 const savedSecret=localStorage.getItem('svoi-secret')||sessionStorage.getItem('svoi-secret')
-let room=joinInfo?.[1]||savedRoom||randomId(),roomSecret=joinInfo?.[2]||savedSecret||randomKey()
+const keep=(joinInfo||(savedRoom&&savedSecret))?[savedRoom,savedSecret]:[]
+let room=joinInfo?.[1]||keep[0]||randomId(),roomSecret=joinInfo?.[2]||keep[1]||randomKey()
 SvoiRelay.setKey(roomSecret)
 const root='svoi/'+room,commandTopic=root+'/cmd'
 let relay,connected=false,lastPacket=0
+// id -> {seen: last ping time, via: broker link that delivered it, rev: revision known to be delivered}
 const devices=new Map()
 const replyTopic=id=>root+'/reply/'+id
 function hostView(){
- let v=view(localState,'host');v.online=(localState.members||[]).map(id=>Date.now()-(devices.get(id)||0)<7000);update(v)
+ let v=view(localState,'host');v.online=(localState.members||[]).map(id=>Date.now()-(devices.get(id)?.seen||0)<7000);update(v)
  const status=$('#cloud');if(status)status.textContent=cloud
 }
 let cloud='Подключение…'
 function sendToDevice(id,error){
  if(!relay?.ready)return
- const seat=localState.members?.indexOf(id)??-1
+ const seat=localState.members?.indexOf(id)??-1,rev=localState.rev,rec=devices.get(id)
  const msg=seat<0?{waiting:true,full:localState.members?.length===3,error,time:Date.now()}:{seat,state:view(localState,'screen'),time:Date.now()}
- relay.publish(replyTopic(id),msg)
+ const sent=relay.publish(replyTopic(id),msg,rec?.via)
+ // Remember the last revision actually handed to the transport, so a phone
+ // that missed a push receives the full state on its next heartbeat.
+ if(seat>=0&&rec)sent.then(ok=>{if(ok)rec.rev=rev})
 }
 function publishState(){
  localStorage.svoi=JSON.stringify(localState)
- hostView();bc.postMessage(view(localState,'screen'))
+ hostView();bc?.postMessage(view(localState,'screen'))
  for(const id of devices.keys())sendToDevice(id)
 }
 function hostRoom(){
@@ -32,14 +37,27 @@ function hostRoom(){
  localStorage.setItem('svoi-room',room);localStorage.setItem('svoi-secret',roomSecret)
  sessionStorage.room=room;sessionStorage.setItem('svoi-room',room);sessionStorage.setItem('svoi-secret',roomSecret)
  cloud='Подключаем комнату…';hostView()
- relay=SvoiRelay.open('svoiH'+randomId().slice(0,18),{
-  ready:client=>{
-   client.subscribe(commandTopic,()=>{cloud='Комната открыта · зашифровано';hostView();for(const id of devices.keys())sendToDevice(id)})
+ const link=relay=SvoiRelay.open('svoiH'+randomId().slice(0,18),{
+  status:(isReady)=>{
+   if(link!==relay)return
+   cloud=isReady?'Комната открыта · зашифровано':'Нет связи с ретранслятором. Переподключаемся…'
+   // After a full reconnect every known phone gets the state again.
+   if(isReady)for(const id of devices.keys())sendToDevice(id)
+   hostView()
   },
-  message:(topic,msg)=>{
-   if(topic!==commandTopic||!msg||!/^[a-f0-9]{32}$/.test(msg.device||''))return
-   const id=msg.device;devices.set(id,Date.now())
-   if(msg.op==='hello'||msg.op==='ping'){sendToDevice(id);hostView();return}
+  message:(topic,msg,via)=>{
+   if(topic!==commandTopic||link!==relay||!msg||!/^[a-f0-9]{32}$/.test(msg.device||''))return
+   const id=msg.device,rec=devices.get(id)||{seen:0,via:null,rev:-1}
+   rec.seen=Date.now();if(via)rec.via=via;devices.set(id,rec)
+   if(msg.op==='hello'){sendToDevice(id);hostView();return}
+   if(msg.op==='ping'){
+    const seat=localState.members?.indexOf(id)??-1
+    // Steady state answers with a tiny pong. The full state goes out when the
+    // phone reports another revision or the last push never reached it.
+    if(seat>=0&&rec.rev===localState.rev&&msg.rev===localState.rev)relay.publish(replyTopic(id),{pong:true,time:Date.now()},via)
+    else sendToDevice(id)
+    hostView();return
+   }
    if(msg.op==='register'){
     const error=register(localState,id,msg.name)
     if(error){sendToDevice(id,error);return}
@@ -49,16 +67,18 @@ function hostRoom(){
    if(seat<0){sendToDevice(id);return}
    if(['buzz','bet','answer','target','guess'].includes(msg.op)&&act(localState,String(seat),msg))publishState()
    else sendToDevice(id)
-  },
-  status:(isReady,reason)=>{
-   if(!isReady){cloud='Нет связи с ретранслятором. Переподключаемся…';hostView()}
-   else{cloud='Подключаем комнату…';hostView()}
   }
  })
- window.addEventListener('pagehide',()=>relay?.close(),{once:true})
+ link.subscribe(commandTopic)
+ window.addEventListener('pagehide',()=>{if(relay===link)relay.close()})
+ if(!hostRoom.bound){
+  hostRoom.bound=true
+  // A tab restored from the back/forward cache comes back with a closed relay.
+  window.addEventListener('pageshow',e=>{if(!e.persisted)return;if(relay){relay.close();relay=null}hostRoom()})
+ }
  setInterval(()=>{
   let changed=false
-  for(const [id,seen] of devices)if(Date.now()-seen>12000){devices.delete(id);changed=true}
+  for(const [id,rec] of devices)if(Date.now()-rec.seen>12000){devices.delete(id);changed=true}
   if(changed)hostView()
  },4000)
 }
@@ -80,21 +100,34 @@ function phoneRoom(){
  function incoming(msg){
   if(!msg)return
   lastPacket=Date.now()
+  if(msg.pong)return
   if(msg.waiting){connected=true;$('#net').textContent='';lobby(msg.full,msg.error);return}
   if(msg.state){role=String(msg.seat);if(!connected)stamp='';connected=true;$('#net').textContent='';update(msg.state)}
  }
- relay=SvoiRelay.open('svoiP'+randomId().slice(0,18),{
-  ready:client=>client.subscribe(replyTopic(device),()=>client.publish(commandTopic,{op:'hello',device})),
-  message:(topic,msg)=>{if(topic===replyTopic(device))incoming(msg)},
-  status:(isReady,reason)=>{
-   if(!isReady){if(connected||!relay?.ready)offline(reason||'Связь потерялась. Повторяем подключение…')}
-   else{connected=false;$('#net').textContent='Связались. Ждём ведущего…';relay.publish(commandTopic,{op:'hello',device})}
-  }
+ const link=relay=SvoiRelay.open('svoiP'+randomId().slice(0,18),{
+  status:(isReady)=>{
+   if(link!==relay)return
+   if(!isReady){offline(connected?'Связь потерялась. Переподключаемся…':'Ищем ведущего… Повторяем подключение.');return}
+   connected=false;$('#net').textContent='Связались. Ждём ведущего…'
+   relay.publish(commandTopic,{op:'hello',device})
+  },
+  message:(topic,msg)=>{if(link===relay&&topic===replyTopic(device))incoming(msg)}
  })
+ link.subscribe(replyTopic(device))
  const poll=setInterval(()=>{
-  if(relay?.ready){if(connected)relay.publish(commandTopic,{op:'ping',device});else relay.publish(commandTopic,{op:'hello',device})}
+  if(link!==relay)return
+  if(relay?.ready){if(connected)relay.publish(commandTopic,{op:'ping',device,rev:s?.rev});else relay.publish(commandTopic,{op:'hello',device})}
   if(connected&&Date.now()-lastPacket>10000)offline('Связь потерялась. Переподключаемся…')
  },2500)
- window.addEventListener('pagehide',()=>{clearInterval(poll);relay?.close()},{once:true})
+ window.addEventListener('pagehide',()=>{clearInterval(poll);if(relay===link)relay.close()},{once:true})
+ if(!phoneRoom.bound){
+  phoneRoom.bound=true
+  // Restored from the back/forward cache: open fresh links and say hello again.
+  window.addEventListener('pageshow',e=>{
+   if(!e.persisted)return
+   if(relay){relay.close();relay=null}
+   connected=false;lastPacket=0;phoneRoom()
+  })
+ }
 }
 function sendPhoneCommand(cmd){if(connected&&relay?.ready)relay.publish(commandTopic,{...cmd,device})}
