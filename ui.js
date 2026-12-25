@@ -163,7 +163,7 @@ document.addEventListener('change',async e=>{
  catch{if(id===trackId)loading='Не удалось открыть. Попробуйте MP3 или WAV.'}
  render()
 })
-const joining=key.startsWith('join-'),memory='svoi:'+key
+const joining=key.startsWith('join-'),memory='svoi:join-'+(joinInfo?.[1]||key.slice(5))
 const device=joining?(localStorage[memory] ||= Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')):''
 const defaults=teams.slice()
 function lobby(full,error){
@@ -182,9 +182,9 @@ function roster(v){
  document.querySelectorAll('[data-seat]').forEach((el,i)=>el.textContent=(i+1)+'   '+(list[i]?list[i]+(v.online[i]?' ●':' · нет связи'):'Свободно'))
 }
 function join(){
- if(!lan&&!peer)hostRoom()
+ if(!lan&&!relay)hostRoom()
  ip=ip||s.ips?.[0]||'127.0.0.1'
- const url=(lan?'http://'+ip+':'+location.port+'/':location.origin+location.pathname+'?v=31')+'#join-'+(lan?s.room:room)
+ const url=(lan?'http://'+ip+':'+location.port+'/':location.origin+location.pathname+'?v=33')+'#join-'+(lan?s.room:room)
  const qr=qrcode(0,'M');qr.addData(url);qr.make()
  dlg.innerHTML='<div class="row"><h2>Команды</h2>'+btn('close','Закрыть')+'</div><div class="qr one"><section>'+qr.createSvgTag(6,24)+'</section><div class="places"><h3 id="places"></h3>'+ids.map(i=>'<b data-seat="'+i+'" style="color:'+colors[i]+'"></b>').join('')+'<p>Сканируйте код и введите название. Один телефон на команду.</p>'+(lan?'<label>Wi-Fi ведущего <select id="ip">'+s.ips.map(a=>'<option '+(a===ip?'selected':'')+'>'+a+'</option>').join('')+'</select></label>':'<small id="cloud">'+esc(cloud)+'</small>')+'<input readonly value="'+esc(url)+'" onclick="this.select()">'+btn('copy:0','Скопировать ссылку')+'</div></div><small>Без телефонов играйте клавишами 1, 2, 3.</small>'
  if(lan)$('#ip').onchange=e=>{ip=e.target.value;join()}
@@ -215,7 +215,7 @@ function update(v){
 }
 async function request(cmd){
  if(!lan){
- if(joinInfo){if(connected&&link?.open)link.send(cmd);return}
+ if(joinInfo){sendPhoneCommand(cmd);return}
  if(h&&cmd&&act(localState,role,cmd))publishState()
  return
  }
@@ -477,7 +477,8 @@ function action(b){
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(b&&!b.disabled&&!b.classList.contains('buzz'))action(b)})
 document.addEventListener('pointerdown',e=>{let b=e.target.closest('.buzz');if(b&&!b.disabled)action(b)})
 document.addEventListener('keydown',e=>{if(h&&!dlg.open&&!e.repeat&&['modifier','reveal'].includes(s.phase)&&e.key==='Escape')send('back');if(h&&!dlg.open&&!e.repeat&&s.phase==='question'&&/^[123]$/.test(e.key)){initSound();send('buzz',null,+e.key-1)}})
-if(joinInfo)phoneRoom()
+if(joining&&!joinInfo){role='guest';main.className='phone';main.innerHTML=logo+'<h2>Этот QR устарел</h2><p>Попросите ведущего обновить QR-код.</p>'}
+else if(joinInfo)phoneRoom()
 else if(lan){request();setInterval(()=>request(),450)}
 else{
  bc=new BroadcastChannel('svoi-v1')
