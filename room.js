@@ -1,7 +1,9 @@
 const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')
 const randomKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')
 const joinInfo=location.hash.match(/^#join-([a-f0-9]{24})-([a-f0-9]{64})$/)
-let room=joinInfo?.[1]||sessionStorage.getItem('svoi-room')||sessionStorage.room||randomId(),roomSecret=joinInfo?.[2]||sessionStorage.getItem('svoi-secret')||randomKey()
+const savedRoom=localStorage.getItem('svoi-room')||sessionStorage.getItem('svoi-room')||sessionStorage.room
+const savedSecret=localStorage.getItem('svoi-secret')||sessionStorage.getItem('svoi-secret')
+let room=joinInfo?.[1]||savedRoom||randomId(),roomSecret=joinInfo?.[2]||savedSecret||randomKey()
 SvoiRelay.setKey(roomSecret)
 const root='svoi/'+room,commandTopic=root+'/cmd'
 let relay,connected=false,lastPacket=0
@@ -25,6 +27,9 @@ function publishState(){
 }
 function hostRoom(){
  if(relay)return
+ // Keep the host room stable across tabs and browser restarts. The QR itself
+ // omits the app version so an old printout always opens the current app.
+ localStorage.setItem('svoi-room',room);localStorage.setItem('svoi-secret',roomSecret)
  sessionStorage.room=room;sessionStorage.setItem('svoi-room',room);sessionStorage.setItem('svoi-secret',roomSecret)
  cloud='Подключаем комнату…';hostView()
  relay=SvoiRelay.open('svoiH'+randomId().slice(0,18),{
@@ -60,7 +65,7 @@ function hostRoom(){
 function join(){
  if(!lan&&!relay)hostRoom()
  ip=ip||s.ips?.[0]||'127.0.0.1'
- const url=(lan?'http://'+ip+':'+location.port+'/':location.origin+location.pathname+'?v=34')+'#join-'+(lan?s.room:room)+(lan?'':'-'+roomSecret)
+ const url=(lan?'http://'+ip+':'+location.port+'/':location.origin+location.pathname)+'#join-'+(lan?s.room:room)+(lan?'':'-'+roomSecret)
  const qr=qrcode(0,'M');qr.addData(url);qr.make()
  dlg.innerHTML='<div class="row"><h2>Команды</h2>'+btn('close','Закрыть')+'</div><div class="qr one"><section>'+qr.createSvgTag(6,24)+'</section><div class="places"><h3 id="places"></h3>'+ids.map(i=>'<b data-seat="'+i+'" style="color:'+colors[i]+'"></b>').join('')+'<p>Сканируйте код и введите название. Один телефон на команду.</p>'+(lan?'<label>Wi-Fi ведущего <select id="ip">'+s.ips.map(a=>'<option '+(a===ip?'selected':'')+'>'+a+'</option>').join('')+'</select></label>':'<small id="cloud">'+esc(cloud)+'</small>')+'<input readonly value="'+esc(url)+'" onclick="this.select()">'+btn('copy:0','Скопировать ссылку')+'</div></div><small>Без телефонов играйте клавишами 1, 2, 3.</small>'
  if(lan)$('#ip').onchange=e=>{ip=e.target.value;join()}
