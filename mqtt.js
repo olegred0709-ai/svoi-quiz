@@ -12,12 +12,13 @@ window.SvoiRelay=(()=>{
   let ws,ready=false,closed=false,retry=0,nextId=0,buffer=new Uint8Array(0),reconnectTimer,pingTimer
   const pending=new Map(),api={get ready(){return ready},publish,subscribe,close}
   function send(data){if(ws?.readyState===WebSocket.OPEN)ws.send(data)}
+  function append(data){let bytes;if(data instanceof ArrayBuffer)bytes=new Uint8Array(data);else if(ArrayBuffer.isView(data))bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);else if(typeof Blob!=='undefined'&&data instanceof Blob){data.arrayBuffer().then(append);return}else return;buffer=new Uint8Array([...buffer,...bytes]);parse()}
   function connectPacket(){const body=[...string('MQTT'),4,2,0,35,...string(id)];send(packet(0x10,body))}
   function dial(){
    if(closed)return
    try{ws=new WebSocket(url,['mqtt']);ws.binaryType='arraybuffer'}catch{retrySoon();return}
    ws.onopen=connectPacket
-   ws.onmessage=e=>{if(!(e.data instanceof ArrayBuffer))return;buffer=new Uint8Array([...buffer,...new Uint8Array(e.data)]);parse()}
+   ws.onmessage=e=>append(e.data)
    ws.onerror=()=>{}
    ws.onclose=()=>{clearInterval(pingTimer);ready=false;if(!closed){handlers.status?.(false,'Сервер связи недоступен. Повторяем подключение…');retrySoon()}}
   }
@@ -35,6 +36,6 @@ window.SvoiRelay=(()=>{
   function close(){closed=true;clearTimeout(reconnectTimer);clearInterval(pingTimer);ws?.close();ready=false}
   dial();return api
  }
- const receiveQueue=Promise.resolve()
+ let receiveQueue=Promise.resolve()
  return {open,setKey}
 })();

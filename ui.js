@@ -184,7 +184,7 @@ function roster(v){
 function join(){
  if(!lan&&!relay)hostRoom()
  ip=ip||s.ips?.[0]||'127.0.0.1'
- const url=(lan?'http://'+ip+':'+location.port+'/':location.origin+location.pathname+'?v=33')+'#join-'+(lan?s.room:room)
+ const url=(lan?'http://'+ip+':'+location.port+'/':location.origin+location.pathname+'?v=34')+'#join-'+(lan?s.room:room)
  const qr=qrcode(0,'M');qr.addData(url);qr.make()
  dlg.innerHTML='<div class="row"><h2>Команды</h2>'+btn('close','Закрыть')+'</div><div class="qr one"><section>'+qr.createSvgTag(6,24)+'</section><div class="places"><h3 id="places"></h3>'+ids.map(i=>'<b data-seat="'+i+'" style="color:'+colors[i]+'"></b>').join('')+'<p>Сканируйте код и введите название. Один телефон на команду.</p>'+(lan?'<label>Wi-Fi ведущего <select id="ip">'+s.ips.map(a=>'<option '+(a===ip?'selected':'')+'>'+a+'</option>').join('')+'</select></label>':'<small id="cloud">'+esc(cloud)+'</small>')+'<input readonly value="'+esc(url)+'" onclick="this.select()">'+btn('copy:0','Скопировать ссылку')+'</div></div><small>Без телефонов играйте клавишами 1, 2, 3.</small>'
  if(lan)$('#ip').onchange=e=>{ip=e.target.value;join()}
